@@ -380,6 +380,9 @@
     <string name="pro_code_hint">输入永久授权码</string>
     <string name="pro_activate">激活</string>
     <string name="pro_redeem_online">兑换永久授权码</string>
+    <string name="pro_redeeming">兑换中…</string>
+    <string name="pro_copy_redemption_diagnostics">复制诊断信息</string>
+    <string name="pro_redemption_diagnostics_copied">已复制诊断信息</string>
     <string name="pro_settings_trial_available">免费试用 Pro 7 天</string>
     <string name="pro_settings_trial_active">Appause Pro — 7 天试用</string>
     <string name="pro_settings_trial_expired">Appause Pro — 试用已结束</string>

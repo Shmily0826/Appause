@@ -1,6 +1,9 @@
 package com.appause.android.ui.pro
 
 import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.os.Build
 import android.os.SystemClock
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
@@ -51,6 +54,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.appause.android.BuildConfig
 import com.appause.android.R
 import com.appause.android.data.pro.ProAccessStatus
 import com.appause.android.data.pro.ProEntitlement
@@ -79,15 +83,13 @@ fun ProScreen(
 ) {
     val entitlement by viewModel.entitlement.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
-    val redeemResult by viewModel.redeemResult.collectAsStateWithLifecycle()
+    val activation by viewModel.activation.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val trialExpiresAt = entitlement.expiresAt
     val actions = proPageActions(entitlement.status)
     var countdownNowMillis by remember(trialExpiresAt) {
         mutableStateOf(System.currentTimeMillis())
     }
-
-    var codeInput by remember { mutableStateOf("") }
 
     LaunchedEffect(entitlement.status, trialExpiresAt) {
         if (entitlement.status != ProAccessStatus.TRIAL_ACTIVE || trialExpiresAt == null) {
@@ -329,8 +331,9 @@ fun ProScreen(
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         OutlinedTextField(
-                            value = codeInput,
-                            onValueChange = { codeInput = it },
+                            value = activation.code,
+                            onValueChange = viewModel::updateCode,
+                            enabled = !activation.isRedeeming,
                             label = { Text(stringResource(R.string.pro_enter_code)) },
                             placeholder = { Text(stringResource(R.string.pro_code_hint)) },
                             singleLine = true,
@@ -338,13 +341,16 @@ fun ProScreen(
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Button(
-                            onClick = {
-                                viewModel.redeemCode(codeInput)
-                                codeInput = ""
-                            },
+                            onClick = viewModel::redeemCode,
+                            enabled = !activation.isRedeeming && activation.code.isNotBlank(),
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text(stringResource(R.string.pro_redeem_online))
+                            val label = if (activation.isRedeeming) {
+                                R.string.pro_redeeming
+                            } else {
+                                R.string.pro_redeem_online
+                            }
+                            Text(stringResource(label))
                         }
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
@@ -362,7 +368,7 @@ fun ProScreen(
     }
 
     // Dialog: explicit success / failure feedback for Pro activation.
-    val r = redeemResult
+    val r = activation.result
     if (r != null) {
         when (r) {
             is RedeemResult.Success -> {
@@ -404,6 +410,27 @@ fun ProScreen(
                 AlertDialog(
                     onDismissRequest = viewModel::clearRedeemResult,
                     title = { Text(stringResource(R.string.pro_redeem_failed_title)) },
+                    dismissButton = {
+                        if (activation.showRedemptionDiagnostics) {
+                            val label = stringResource(R.string.pro_copy_redemption_diagnostics)
+                            TextButton(onClick = {
+                                val clipboard = context.getSystemService(ClipboardManager::class.java)
+                                    ?: return@TextButton
+                                clipboard.setPrimaryClip(
+                                    ClipData.newPlainText(label, redemptionDiagnostics(r.reason))
+                                )
+                                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                                    Toast.makeText(
+                                        context,
+                                        R.string.pro_redemption_diagnostics_copied,
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            }) {
+                                Text(label)
+                            }
+                        }
+                    },
                     text = {
                         Column {
                             Text(stringResource(msgRes))
@@ -426,6 +453,26 @@ fun ProScreen(
             }
         }
     }
+}
+
+internal fun redemptionDiagnostics(reason: String): String {
+    // Only copy recognized error codes. A server response can supply arbitrary text.
+    val (stage, code) = when (reason) {
+        "already_active", "trial_not_expired" -> "eligibility" to reason
+        "worker_not_configured" -> "configuration" to reason
+        "network_error" -> "request_or_response" to reason
+        "token_verify_failed" -> "license_verification" to reason
+        "invalid_code", "device_limit_reached", "bad_request", "trial_expired", "signing_failed" ->
+            "server" to reason
+        "unexpected_error" -> "app" to reason
+        else -> if (reason.matches(Regex("http_[1-5][0-9]{2}"))) {
+            "server" to reason
+        } else {
+            "server" to "unknown_error"
+        }
+    }
+    return "Appause ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})\n" +
+        "Operation: lifetime_redemption\nStage: $stage\nError: $code"
 }
 
 /**

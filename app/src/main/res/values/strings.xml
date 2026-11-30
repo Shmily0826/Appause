@@ -388,6 +388,9 @@
     <string name="pro_code_hint">Enter your lifetime activation code</string>
     <string name="pro_activate">Activate</string>
     <string name="pro_redeem_online">Redeem lifetime code</string>
+    <string name="pro_redeeming">Redeeming…</string>
+    <string name="pro_copy_redemption_diagnostics">Copy diagnostic info</string>
+    <string name="pro_redemption_diagnostics_copied">Diagnostic info copied</string>
     <string name="pro_settings_trial_available">Try Pro free for 7 days</string>
     <string name="pro_settings_trial_active">Appause Pro — 7-day trial</string>
     <string name="pro_settings_trial_expired">Appause Pro — trial ended</string>

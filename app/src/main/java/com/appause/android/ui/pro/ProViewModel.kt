@@ -9,12 +9,21 @@ import com.appause.android.data.pro.DebugActivationStore
 import com.appause.android.data.pro.ProState
 import com.appause.android.data.pro.ProEntitlement
 import com.appause.android.data.pro.RedeemResult
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.flow.SharingStarted
+
+internal data class ProActivationUiState(
+    val code: String = "",
+    val isRedeeming: Boolean = false,
+    val result: RedeemResult? = null,
+    val showRedemptionDiagnostics: Boolean = false
+)
 
 /**
  * ViewModel for the Appause Pro screen.
@@ -37,9 +46,8 @@ class ProViewModel(application: Application) : AndroidViewModel(application) {
     private val _message = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = _message.asStateFlow()
 
-    /** Structured result of the last redemption attempt, shown as a dialog. */
-    private val _redeemResult = MutableStateFlow<RedeemResult?>(null)
-    val redeemResult: StateFlow<RedeemResult?> = _redeemResult.asStateFlow()
+    private val _activation = MutableStateFlow(ProActivationUiState())
+    internal val activation = _activation.asStateFlow()
 
     /** Debug-only unlock — the UI only calls this in debug builds. */
     fun unlockProDebug() {
@@ -84,17 +92,39 @@ class ProViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    /** Redeem an activation code against the server (Plan B). */
-    fun redeemCode(code: String) {
+    fun updateCode(code: String) {
+        _activation.update { if (it.isRedeeming) it else it.copy(code = code) }
+    }
+
+    /** Keep the code in memory across rotation so a failed attempt can be retried. */
+    fun redeemCode() {
+        val current = _activation.value
+        if (current.isRedeeming || current.result != null || current.code.isBlank()) return
+        _activation.value = current.copy(isRedeeming = true)
         viewModelScope.launch {
-            _redeemResult.value = proState.redeemCode(code.trim())
+            val result = try {
+                proState.redeemCode(current.code)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                RedeemResult.Error("unexpected_error")
+            }
+            _activation.update {
+                it.copy(
+                    code = if (result == RedeemResult.Success) "" else it.code,
+                    isRedeeming = false,
+                    result = result,
+                    showRedemptionDiagnostics = result is RedeemResult.Error
+                )
+            }
         }
     }
 
     /** Start the one-time seven-day trial from the Pro screen. */
     fun startTrial() {
         viewModelScope.launch {
-            _redeemResult.value = proState.startTrial()
+            val result = proState.startTrial()
+            _activation.update { it.copy(result = result, showRedemptionDiagnostics = false) }
         }
     }
 
@@ -103,6 +133,6 @@ class ProViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun clearRedeemResult() {
-        _redeemResult.value = null
+        _activation.update { it.copy(result = null, showRedemptionDiagnostics = false) }
     }
 }
