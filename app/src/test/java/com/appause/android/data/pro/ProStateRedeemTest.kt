@@ -17,6 +17,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.IOException
 import java.net.SocketTimeoutException
+import java.net.UnknownHostException
+import javax.net.ssl.SSLHandshakeException
 
 /**
  * Unit tests for [ProState.redeemCode] — the only network call in the app and
@@ -91,18 +93,35 @@ class ProStateRedeemTest {
         { _: String, _: String -> LicenseClaims("pro", device, null, null, null) }
 
     @Test
-    fun `timeout or socket error maps to network_error`() = runTest {
+    fun `timeout maps to network_timeout`() = runTest {
         val transport = FakeTransport(throwable = SocketTimeoutException("timed out"))
         val result = proState(transport).redeemCode("ABC-123")
         assertTrue(result is RedeemResult.Error)
-        assertEquals("network_error", (result as RedeemResult.Error).reason)
+        assertEquals("network_timeout", (result as RedeemResult.Error).reason)
     }
 
     @Test
-    fun `generic IOException also maps to network_error`() = runTest {
+    fun `generic transport IOException maps to connection failure`() = runTest {
         val transport = FakeTransport(throwable = IOException("connection reset"))
         val result = proState(transport).redeemCode("ABC-123")
-        assertEquals(RedeemResult.Error("network_error"), result)
+        assertEquals(RedeemResult.Error("network_connection_failed"), result)
+    }
+
+    @Test
+    fun `DNS and TLS failures have distinct reasons`() = runTest {
+        val dns = proState(FakeTransport(throwable = UnknownHostException())).redeemCode("ABC-123")
+        val tls = proState(FakeTransport(throwable = SSLHandshakeException("handshake failed")))
+            .redeemCode("ABC-123")
+        assertEquals(RedeemResult.Error("network_dns_failed"), dns)
+        assertEquals(RedeemResult.Error("network_tls_failed"), tls)
+    }
+
+    @Test
+    fun `missing device fingerprint stops redemption before the request`() = runTest {
+        val transport = FakeTransport()
+        val result = proState(transport, fingerprint = "").redeemCode("ABC-123")
+        assertEquals(RedeemResult.Error("device_key_unavailable"), result)
+        assertTrue(transport.capturedBodies.isEmpty())
     }
 
     @Test
@@ -124,6 +143,12 @@ class ProStateRedeemTest {
         val transport = FakeTransport(RedeemHttpResponse(404, "{not valid json"))
         val result = proState(transport).redeemCode("ABC-123")
         assertEquals(RedeemResult.Error("http_404"), result)
+    }
+
+    @Test
+    fun `unrecognized server error uses HTTP status instead of server text`() = runTest {
+        val transport = FakeTransport(RedeemHttpResponse(503, """{"error":"license_save_failed"}"""))
+        assertEquals(RedeemResult.Error("http_503"), proState(transport).redeemCode("ABC-123"))
     }
 
     @Test
@@ -149,7 +174,7 @@ class ProStateRedeemTest {
             entitlement = { ProEntitlement(ProAccessStatus.TRIAL_ACTIVE, 1_000_000L) }
         ).redeemCode("NEW-TRIAL")
 
-        assertEquals(RedeemResult.Error("already_active"), result)
+        assertEquals(RedeemResult.Error("trial_not_expired"), result)
         assertTrue(transport.capturedBodies.isEmpty())
         assertEquals("TRIAL-TOKEN", stored)
     }
@@ -174,7 +199,7 @@ class ProStateRedeemTest {
             entitlement = { ProEntitlement(ProAccessStatus.TRIAL_ACTIVE, 1_000_000L) }
         ).redeemCode("ADMIN-CODE")
 
-        assertEquals(RedeemResult.Error("already_active"), result)
+        assertEquals(RedeemResult.Error("trial_not_expired"), result)
         assertTrue(transport.capturedBodies.isEmpty())
     }
 
@@ -210,24 +235,24 @@ class ProStateRedeemTest {
     }
 
     @Test
-    fun `success 200 but empty body maps to network_error`() = runTest {
+    fun `success 200 but empty body maps to invalid response`() = runTest {
         val transport = FakeTransport(RedeemHttpResponse(200, ""))
         val result = proState(transport, verifier = acceptingVerifier()).redeemCode("ABC-123")
-        assertEquals(RedeemResult.Error("network_error"), result)
+        assertEquals(RedeemResult.Error("response_invalid"), result)
     }
 
     @Test
-    fun `success 200 with malformed JSON maps to network_error`() = runTest {
+    fun `success 200 with malformed JSON maps to invalid response`() = runTest {
         val transport = FakeTransport(RedeemHttpResponse(200, "totally not json"))
         val result = proState(transport, verifier = acceptingVerifier()).redeemCode("ABC-123")
-        assertEquals(RedeemResult.Error("network_error"), result)
+        assertEquals(RedeemResult.Error("response_invalid"), result)
     }
 
     @Test
-    fun `success 200 with valid JSON missing token field maps to network_error`() = runTest {
+    fun `success 200 with valid JSON missing token field maps to missing license data`() = runTest {
         val transport = FakeTransport(RedeemHttpResponse(200, """{"foo":"bar"}"""))
         val result = proState(transport, verifier = acceptingVerifier()).redeemCode("ABC-123")
-        assertEquals(RedeemResult.Error("network_error"), result)
+        assertEquals(RedeemResult.Error("response_token_missing"), result)
     }
 
     @Test
@@ -256,17 +281,14 @@ class ProStateRedeemTest {
     }
 
     @Test
-    fun `token write failure keeps Pro locked and returns network_error`() = runTest {
+    fun `token write failure returns local storage error`() = runTest {
         val transport = FakeTransport(RedeemHttpResponse(200, """{"token":"GOOD-TOKEN"}"""))
-        var written: String? = null
         val result = proState(
             transport,
             verifier = acceptingVerifier(),
             persister = { throw IOException("disk full") }
         ).redeemCode("ABC-123")
-        // Fails safe: a write failure must never unlock Pro.
-        assertEquals(RedeemResult.Error("network_error"), result)
-        assertEquals(null, written)
+        assertEquals(RedeemResult.Error("license_save_failed"), result)
     }
 
     @Test

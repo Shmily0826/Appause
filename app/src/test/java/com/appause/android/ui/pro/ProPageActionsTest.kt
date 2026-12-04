@@ -2,9 +2,21 @@ package com.appause.android.ui.pro
 
 import com.appause.android.data.pro.ProAccessStatus
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ProPageActionsTest {
+
+    @Test
+    fun `copied diagnostics report specific stages without unrecognized error text`() {
+        assertTrue(redemptionDiagnostics("network_dns_failed").endsWith("Stage: network\nError: network_dns_failed"))
+        assertTrue(redemptionDiagnostics("license_save_failed").endsWith("Stage: license_storage\nError: license_save_failed"))
+        assertTrue(redemptionDiagnostics("http_503").endsWith("Stage: server\nError: http_503"))
+        val unknown = redemptionDiagnostics("unexpected detail containing private data")
+        assertTrue(unknown.endsWith("Error: unknown_error"))
+        assertFalse(unknown.contains("private data"))
+    }
 
     @Test
     fun `page actions move trial and lifetime activation into sequential stages`() {

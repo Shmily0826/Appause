@@ -15,10 +15,19 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CancellationException
+import org.json.JSONException
 import org.json.JSONObject
+import java.io.IOException
 import java.net.HttpURLConnection
+import java.net.MalformedURLException
+import java.net.ProtocolException
+import java.net.SocketTimeoutException
 import java.net.URL
+import java.net.UnknownHostException
+import java.security.GeneralSecurityException
 import java.util.concurrent.atomic.AtomicLong
+import javax.net.ssl.SSLException
 
 private const val TRIAL_DURATION_SECONDS = 7L * 24 * 60 * 60
 
@@ -156,18 +165,21 @@ class HttpUrlConnectionTransport(private val baseUrl: String) : RedeemTransport,
         conn.connectTimeout = 15000
         conn.readTimeout = 15000
 
-        conn.outputStream.use { os ->
-            os.write(requestBody.toByteArray(Charsets.UTF_8))
-        }
+        try {
+            conn.outputStream.use { os ->
+                os.write(requestBody.toByteArray(Charsets.UTF_8))
+            }
 
-        val code = conn.responseCode
-        val body = if (code in 200..299) {
-            conn.inputStream.bufferedReader().use { it.readText() }
-        } else {
-            conn.errorStream?.bufferedReader()?.use { it.readText() } ?: ""
+            val code = conn.responseCode
+            val body = if (code in 200..299) {
+                conn.inputStream.bufferedReader().use { it.readText() }
+            } else {
+                conn.errorStream?.bufferedReader()?.use { it.readText() } ?: ""
+            }
+            return RedeemHttpResponse(code, body)
+        } finally {
+            conn.disconnect()
         }
-        conn.disconnect()
-        return RedeemHttpResponse(code, body)
     }
 }
 
@@ -377,33 +389,13 @@ class ProState(
     }
 
     /**
-     * Verify a license token and persist it only when valid.
-     *
-     * Internal to the activation flow: redeem and trial responses are verified
-     * locally for signature, expiry, and device binding before their tokens are
-     * persisted. There is no user-facing token import path.
-     *
-     * @return true if the token is valid (and device-bound to this device, if
-     *   claimed). A tampered or forged response therefore never flips Pro on.
-     */
-    private suspend fun verifyAndPersistLicenseToken(token: String): Boolean {
-        val trimmed = token.trim()
-        if (trimmed.isBlank()) return false
-        val fp = fingerprintProvider?.invoke() ?: defaultFingerprint()
-        val verifier = tokenVerifier ?: defaultVerifier
-        val valid = runCatching { verifier(trimmed, fp) != null }.getOrDefault(false)
-        if (valid) (tokenPersister ?: defaultPersister).invoke(trimmed)
-        return valid
-    }
-
-    /**
      * Redeem an activation code against the Plan B server (Cloudflare Worker).
      *
      * Flow:
      *  1. Compute this device's fingerprint (Android Keystore public key).
      *  2. POST { code, device } to {WORKER_BASE_URL}/api/redeem.
      *  3. On success the server returns a signed, device-bound JWT which we
-     *     verify locally ([verifyAndPersistLicenseToken]) before storing — so a
+     *     verify locally ([processRedemptionResponse]) before storing — so a
      *     tampered or forged response never flips Pro on.
      *
      * This is the only network call in the app, and it is one-time (activation).
@@ -411,6 +403,9 @@ class ProState(
      */
     suspend fun redeemCode(code: String): RedeemResult {
         val current = currentEntitlement?.invoke() ?: this.entitlement.first()
+        if (current.status == ProAccessStatus.TRIAL_ACTIVE) {
+            return RedeemResult.Error("trial_not_expired")
+        }
         if (current.isPro) return RedeemResult.Error("already_active")
         if (!canRedeemLifetimeCode(current.status)) {
             return RedeemResult.Error("trial_not_expired")
@@ -423,19 +418,35 @@ class ProState(
         }
 
         return withContext(dispatcher) {
-            try {
-                val fingerprint = fingerprintProvider?.invoke() ?: defaultFingerprint()
-                val body = JSONObject()
-                    .put("code", code.trim().uppercase())
-                    .put("device", fingerprint)
-                    .toString()
-
-                val resp = effectiveTransport.postRedeem(body)
-
-                processTokenResponse(resp, RedeemResult.Success)
-            } catch (e: Exception) {
-                RedeemResult.Error("network_error")
+            val fingerprint = try {
+                fingerprintProvider?.invoke() ?: defaultFingerprint()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                return@withContext RedeemResult.Error("device_key_unavailable")
             }
+            if (fingerprint.isBlank()) return@withContext RedeemResult.Error("device_key_unavailable")
+
+            val body = JSONObject()
+                .put("code", code.trim().uppercase())
+                .put("device", fingerprint)
+                .toString()
+            val response = try {
+                effectiveTransport.postRedeem(body)
+            } catch (_: SocketTimeoutException) {
+                return@withContext RedeemResult.Error("network_timeout")
+            } catch (_: UnknownHostException) {
+                return@withContext RedeemResult.Error("network_dns_failed")
+            } catch (_: SSLException) {
+                return@withContext RedeemResult.Error("network_tls_failed")
+            } catch (_: MalformedURLException) {
+                return@withContext RedeemResult.Error("worker_not_configured")
+            } catch (_: ProtocolException) {
+                return@withContext RedeemResult.Error("response_invalid")
+            } catch (_: IOException) {
+                return@withContext RedeemResult.Error("network_connection_failed")
+            }
+            processRedemptionResponse(response, fingerprint)
         }
     }
 
@@ -503,19 +514,54 @@ class ProState(
         return RedeemResult.TrialStarted
     }
 
-    private suspend fun processTokenResponse(
+    private suspend fun processRedemptionResponse(
         response: RedeemHttpResponse,
-        success: RedeemResult
+        fingerprint: String
     ): RedeemResult {
+        if (response.code !in 100..599) return RedeemResult.Error("response_invalid")
         if (response.code !in 200..299) {
             val reason = runCatching {
                 JSONObject(response.body).optString("error", "http_${response.code}")
             }.getOrDefault("http_${response.code}")
-            return RedeemResult.Error(reason)
+            val serverCode = when (reason) {
+                "invalid_code", "device_limit_reached", "bad_request", "trial_expired",
+                "signing_failed" -> reason
+                else -> "http_${response.code}"
+            }
+            return RedeemResult.Error(serverCode)
         }
-        val token = JSONObject(response.body).getString("token")
-        return if (verifyAndPersistLicenseToken(token)) success
-        else RedeemResult.Error("token_verify_failed")
+        val token = try {
+            (JSONObject(response.body).opt("token") as? String)?.trim()
+        } catch (_: JSONException) {
+            return RedeemResult.Error("response_invalid")
+        }
+        if (token.isNullOrBlank()) return RedeemResult.Error("response_token_missing")
+
+        val verifier = tokenVerifier
+        if (verifier != null) {
+            if (verifier(token, fingerprint) == null) return RedeemResult.Error("token_verify_failed")
+        } else {
+            val publicKey = try {
+                LicenseVerifier.parsePublicKey(ServerKeys.SERVER_PUBLIC_KEY_PEM)
+            } catch (_: GeneralSecurityException) {
+                return RedeemResult.Error("license_key_unavailable")
+            } catch (_: IllegalArgumentException) {
+                return RedeemResult.Error("license_key_unavailable")
+            }
+            val verification = LicenseVerifier.verifyWithReason(
+                token, publicKey, fingerprint, requireDeviceBinding = ServerKeys.IS_PRODUCTION_KEY
+            )
+            if (verification is LicenseVerification.Rejected) return RedeemResult.Error(verification.reason)
+        }
+
+        try {
+            (tokenPersister ?: defaultPersister).invoke(token)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            return RedeemResult.Error("license_save_failed")
+        }
+        return RedeemResult.Success
     }
 
 }

@@ -148,6 +148,24 @@ class LicenseVerifierTest {
     }
 
     @Test
+    fun `verified redemption reports the precise reason for unusable licenses`() {
+        val expiredAt = System.currentTimeMillis() / 1000L - 60
+        val cases = listOf(
+            "invalid.token" to "license_format_invalid",
+            mintToken(proPayload(), keyPair = otherKeyPair) to "license_signature_invalid",
+            mintToken(proPayload(exp = expiredAt)) to "license_expired",
+            mintToken(proPayload(device = null)) to "license_binding_missing",
+            mintToken(proPayload(device = "another-device")) to "license_device_mismatch"
+        )
+        for ((token, reason) in cases) {
+            assertEquals(
+                LicenseVerification.Rejected(reason),
+                LicenseVerifier.verifyWithReason(token, serverKeyPair.public, deviceFingerprint, true)
+            )
+        }
+    }
+
+    @Test
     fun `token without device claim is accepted on any device`() {
         // The unbound (DEV test token) shape.
         val token = mintToken(proPayload(device = null))

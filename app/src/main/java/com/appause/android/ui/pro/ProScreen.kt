@@ -396,14 +396,36 @@ fun ProScreen(
                 )
             }
             is RedeemResult.Error -> {
+                val httpStatus = if (activation.showRedemptionDiagnostics) redemptionHttpStatus(r.reason) else null
                 val (msgRes, hintRes) = when (r.reason) {
                     "invalid_code" -> R.string.pro_redeem_invalid to null
                     "device_limit_reached" -> R.string.pro_redeem_limit to null
                     "worker_not_configured" -> R.string.pro_redeem_not_configured to null
                     "token_verify_failed" -> R.string.pro_redeem_verify_failed to null
                     "network_error" -> R.string.pro_redeem_network to R.string.pro_redeem_network_hint
+                    "network_timeout" -> R.string.pro_redeem_network_timeout to null
+                    "network_dns_failed" -> R.string.pro_redeem_network_dns_failed to null
+                    "network_tls_failed" -> R.string.pro_redeem_network_tls_failed to null
+                    "network_connection_failed" -> R.string.pro_redeem_network_connection_failed to null
+                    "device_key_unavailable" -> R.string.pro_redeem_device_key_unavailable to null
+                    "response_invalid" -> R.string.pro_redeem_response_invalid to null
+                    "response_token_missing" -> R.string.pro_redeem_response_token_missing to null
+                    "license_key_unavailable" -> R.string.pro_redeem_license_key_unavailable to null
+                    "license_format_invalid" -> R.string.pro_redeem_license_format_invalid to null
+                    "license_signature_invalid" -> R.string.pro_redeem_license_signature_invalid to null
+                    "license_expired" -> R.string.pro_redeem_license_expired to null
+                    "license_binding_missing" -> R.string.pro_redeem_license_binding_missing to null
+                    "license_device_mismatch" -> R.string.pro_redeem_license_device_mismatch to null
+                    "license_save_failed" -> R.string.pro_redeem_license_save_failed to null
+                    "signing_failed" -> R.string.pro_redeem_signing_failed to null
+                    "bad_request" -> R.string.pro_redeem_bad_request to null
+                    "unexpected_error" -> R.string.pro_redeem_unexpected_error to null
                     "already_active" -> R.string.pro_already_active to null
-                    "trial_expired" -> R.string.pro_trial_already_used to null
+                    "trial_expired" -> if (activation.showRedemptionDiagnostics) {
+                        R.string.pro_redeem_code_expired to null
+                    } else {
+                        R.string.pro_trial_already_used to null
+                    }
                     "trial_not_expired" -> R.string.pro_redeem_after_trial to null
                     else -> R.string.pro_redeem_failed to null
                 }
@@ -433,7 +455,10 @@ fun ProScreen(
                     },
                     text = {
                         Column {
-                            Text(stringResource(msgRes))
+                            Text(
+                                if (httpStatus != null) stringResource(R.string.pro_redeem_http_error, httpStatus)
+                                else stringResource(msgRes)
+                            )
                             if (hintRes != null) {
                                 Spacer(Modifier.height(8.dp))
                                 Text(
@@ -455,17 +480,26 @@ fun ProScreen(
     }
 }
 
+private fun redemptionHttpStatus(reason: String): String? =
+    Regex("http_([1-5][0-9]{2})").matchEntire(reason)?.groupValues?.get(1)
+
 internal fun redemptionDiagnostics(reason: String): String {
     // Only copy recognized error codes. A server response can supply arbitrary text.
     val (stage, code) = when (reason) {
         "already_active", "trial_not_expired" -> "eligibility" to reason
         "worker_not_configured" -> "configuration" to reason
-        "network_error" -> "request_or_response" to reason
-        "token_verify_failed" -> "license_verification" to reason
+        "device_key_unavailable" -> "device_key" to reason
+        "network_timeout", "network_dns_failed", "network_tls_failed", "network_connection_failed" ->
+            "network" to reason
+        "response_invalid", "response_token_missing" -> "response" to reason
+        "token_verify_failed", "license_format_invalid", "license_signature_invalid", "license_expired",
+        "license_binding_missing", "license_device_mismatch", "license_key_unavailable" ->
+            "license_verification" to reason
+        "license_save_failed" -> "license_storage" to reason
         "invalid_code", "device_limit_reached", "bad_request", "trial_expired", "signing_failed" ->
             "server" to reason
         "unexpected_error" -> "app" to reason
-        else -> if (reason.matches(Regex("http_[1-5][0-9]{2}"))) {
+        else -> if (redemptionHttpStatus(reason) != null) {
             "server" to reason
         } else {
             "server" to "unknown_error"

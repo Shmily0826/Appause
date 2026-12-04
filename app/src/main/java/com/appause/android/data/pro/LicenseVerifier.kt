@@ -1,6 +1,7 @@
 package com.appause.android.data.pro
 
 import org.json.JSONObject
+import org.json.JSONException
 import java.security.KeyFactory
 import java.security.PublicKey
 import java.security.Signature
@@ -25,6 +26,11 @@ data class LicenseClaims(
     val jti: String?,
     val trial: Boolean = false
 )
+
+internal sealed interface LicenseVerification {
+    data class Valid(val claims: LicenseClaims) : LicenseVerification
+    data class Rejected(val reason: String) : LicenseVerification
+}
 
 /**
  * LicenseVerifier — verifies an Appause Pro license token (JWT, RS256) entirely
@@ -80,16 +86,25 @@ object LicenseVerifier {
         deviceFingerprint: String,
         requireDeviceBinding: Boolean = false,
         checkExpiry: Boolean = true
-    ): LicenseClaims? {
-        // Any failure — malformed base64url, non-JSON segments, wrong types —
-        // must come back as null (fail closed), never as an exception. The
-        // callers do wrap verify in runCatching, but the documented contract
-        // of this method is "null on any failed verification step", so the
-        // guarantee lives here too.
+    ): LicenseClaims? =
+        (verifyWithReason(token, serverPublicKey, deviceFingerprint, requireDeviceBinding, checkExpiry)
+            as? LicenseVerification.Valid)?.claims
+
+    internal fun verifyWithReason(
+        token: String,
+        serverPublicKey: PublicKey,
+        deviceFingerprint: String,
+        requireDeviceBinding: Boolean,
+        checkExpiry: Boolean = true
+    ): LicenseVerification {
         return try {
             verifyTokenParts(token, serverPublicKey, deviceFingerprint, requireDeviceBinding, checkExpiry)
-        } catch (e: Exception) {
-            null
+        } catch (_: IllegalArgumentException) {
+            LicenseVerification.Rejected("license_format_invalid")
+        } catch (_: JSONException) {
+            LicenseVerification.Rejected("license_format_invalid")
+        } catch (_: Exception) {
+            LicenseVerification.Rejected("token_verify_failed")
         }
     }
 
@@ -99,13 +114,13 @@ object LicenseVerifier {
         deviceFingerprint: String,
         requireDeviceBinding: Boolean,
         checkExpiry: Boolean
-    ): LicenseClaims? {
+    ): LicenseVerification {
         val parts = token.trim().split(".")
-        if (parts.size != 3) return null
+        if (parts.size != 3) return LicenseVerification.Rejected("license_format_invalid")
 
         // 1+2. Header must declare RS256.
         val header = decodeJsonSegment(parts[0])
-        if (header.optString("alg") != "RS256") return null
+        if (header.optString("alg") != "RS256") return LicenseVerification.Rejected("license_format_invalid")
 
         // 3. Signature check.
         val signingInput = "${parts[0]}.${parts[1]}".toByteArray(Charsets.UTF_8)
@@ -113,24 +128,30 @@ object LicenseVerifier {
         val verifier = Signature.getInstance("SHA256withRSA")
         verifier.initVerify(serverPublicKey)
         verifier.update(signingInput)
-        if (!verifier.verify(signature)) return null
+        if (!verifier.verify(signature)) return LicenseVerification.Rejected("license_signature_invalid")
 
         // 4-6. Payload claims.
         val payload = decodeJsonSegment(parts[1])
         val tier = payload.optString("tier", "")
-        if (tier != "pro") return null
+        if (tier != "pro") return LicenseVerification.Rejected("license_format_invalid")
 
         val exp = if (payload.has("exp")) payload.getLong("exp") else null
-        if (checkExpiry && exp != null && System.currentTimeMillis() / 1000L > exp) return null
+        if (checkExpiry && exp != null && System.currentTimeMillis() / 1000L > exp) {
+            return LicenseVerification.Rejected("license_expired")
+        }
 
         val device = if (payload.has("device")) payload.getString("device") else null
-        if (requireDeviceBinding && device.isNullOrBlank()) return null
-        if (!device.isNullOrBlank() && device != deviceFingerprint) return null
+        if (requireDeviceBinding && device.isNullOrBlank()) {
+            return LicenseVerification.Rejected("license_binding_missing")
+        }
+        if (!device.isNullOrBlank() && device != deviceFingerprint) {
+            return LicenseVerification.Rejected("license_device_mismatch")
+        }
 
         val iat = if (payload.has("iat")) payload.getLong("iat") else null
         val jti = if (payload.has("jti")) payload.getString("jti") else null
         val trial = payload.optBoolean("trial", false)
 
-        return LicenseClaims(tier = tier, device = device, exp = exp, iat = iat, jti = jti, trial = trial)
+        return LicenseVerification.Valid(LicenseClaims(tier, device, exp, iat, jti, trial))
     }
 }
