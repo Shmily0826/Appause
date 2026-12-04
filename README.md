@@ -14,7 +14,7 @@ continue.
 ## Latest download: v0.5.52 Public Beta
 
 Download the signed APK from the [latest GitHub release](https://github.com/Shmily0826/Appause/releases/latest). Expand **Assets** and choose the `.apk` file.
-For downloads from China, use the [Lanzou mirror](https://shmily0826.lanzoup.com/b01eunt29a), currently v0.5.51, password **1234**.
+For downloads from China, select **Appause-v0.5.52.apk** on the [Lanzou mirror](https://shmily0826.lanzoup.com/b01eunt29a) and use password **1234**.
 
 - Package: `com.appause.android`
 - versionCode: `104`

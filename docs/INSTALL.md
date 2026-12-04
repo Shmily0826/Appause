@@ -6,7 +6,7 @@
 
 Appause is not currently in an app store. The latest **v0.5.52 / versionCode 104**
 is available directly from [GitHub latest]. The [Lanzou mirror][Lanzou]
-currently provides v0.5.51, password **1234**.
+also offers **Appause-v0.5.52.apk**. Use password **1234**.
 
 ### 1. Download the APK
 
@@ -80,7 +80,7 @@ A matching value confirms the file matches the release. If it differs, download 
 ### 如何安装 Appause
 
 Appause 目前未上架应用商店。最新版 **v0.5.52 / versionCode 104** 可从
-[GitHub latest] 下载。[蓝奏云镜像][Lanzou] 目前提供 v0.5.51，提取密码 **1234**。
+[GitHub latest] 下载。[蓝奏云镜像][Lanzou] 中请选择 **Appause-v0.5.52.apk**，提取密码 **1234**。
 
 ### 第一步：下载安装包
 
