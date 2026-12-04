@@ -4,13 +4,13 @@
 
 ## English
 
-Appause is not currently in an app store. The latest **v0.5.51 / versionCode 103**
+Appause is not currently in an app store. The latest **v0.5.52 / versionCode 104**
 is available directly from [GitHub latest]. The [Lanzou mirror][Lanzou]
 currently provides v0.5.51, password **1234**.
 
 ### 1. Download the APK
 
-Open [GitHub latest], expand **Assets**, and download the `.apk` file (currently `Appause-v0.5.51.apk`).
+Open [GitHub latest], expand **Assets**, and download the `.apk` file (currently `Appause-v0.5.52.apk`).
 Open the downloaded file and follow Android's installation prompts.
 
 ### 2. Allow installs only from the app opening the APK
@@ -64,10 +64,10 @@ If **Allow restricted settings** is missing from the ⋮ menu, repeat step 1 fir
 
 To check that your download matches the release, calculate its SHA-256 on a computer. You do not need to do this on your phone.
 
-Expected value: `943fb1e92a7e4eb0c6cfbe18ee6cd6842e6aee63a9edbde72415803da51dffbf`.
+Expected value: `57a9bf1cea6147bd153c518395de86ef5110e6b3ba294e6aea0ef47fecaef370`.
 
-- Windows: `Get-FileHash .\Appause-v0.5.51.apk -Algorithm SHA256`
-- macOS / Linux: `shasum -a 256 Appause-v0.5.51.apk`
+- Windows: `Get-FileHash .\Appause-v0.5.52.apk -Algorithm SHA256`
+- macOS / Linux: `shasum -a 256 Appause-v0.5.52.apk`
 
 A matching value confirms the file matches the release. If it differs, download it again.
 
@@ -79,12 +79,12 @@ A matching value confirms the file matches the release. If it differs, download 
 
 ### 如何安装 Appause
 
-Appause 目前未上架应用商店。最新版 **v0.5.51 / versionCode 103** 可从
+Appause 目前未上架应用商店。最新版 **v0.5.52 / versionCode 104** 可从
 [GitHub latest] 下载。[蓝奏云镜像][Lanzou] 目前提供 v0.5.51，提取密码 **1234**。
 
 ### 第一步：下载安装包
 
-打开 [GitHub latest]（最新发布页），展开 **Assets**，下载 `.apk` 文件（目前为 `Appause-v0.5.51.apk`）。
+打开 [GitHub latest]（最新发布页），展开 **Assets**，下载 `.apk` 文件（目前为 `Appause-v0.5.52.apk`）。
 下载后打开文件，按系统提示安装。
 
 ### 第二步：仅为下载来源允许安装
@@ -129,10 +129,10 @@ Android 8（API 26）及以上，需要给**用来打开 APK 的应用**（浏�
 
 如果你想确认下载的文件与发布版一致，可以在电脑上计算 SHA-256。此步骤不需要在手机上操作。
 
-预期值：`943fb1e92a7e4eb0c6cfbe18ee6cd6842e6aee63a9edbde72415803da51dffbf`。
+预期值：`57a9bf1cea6147bd153c518395de86ef5110e6b3ba294e6aea0ef47fecaef370`。
 
-- Windows：`Get-FileHash .\Appause-v0.5.51.apk -Algorithm SHA256`
-- macOS / Linux：`shasum -a 256 Appause-v0.5.51.apk`
+- Windows：`Get-FileHash .\Appause-v0.5.52.apk -Algorithm SHA256`
+- macOS / Linux：`shasum -a 256 Appause-v0.5.52.apk`
 
 结果一致，说明文件与发布版相同；不一致时请重新下载。
 

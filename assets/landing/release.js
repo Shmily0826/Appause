@@ -7,10 +7,10 @@
    - softwareVersion / fileSize / downloadUrl in each page's JSON-LD
    Download links stay on /releases/latest because APK filenames include the version. */
 var RELEASE = {
-  version: '0.5.51',
-  versionCode: '103',
+  version: '0.5.52',
+  versionCode: '104',
   size: '12 MB',
-  sha256: '943fb1e92a7e4eb0c6cfbe18ee6cd6842e6aee63a9edbde72415803da51dffbf',
+  sha256: '57a9bf1cea6147bd153c518395de86ef5110e6b3ba294e6aea0ef47fecaef370',
   downloadUrl: 'https://github.com/Shmily0826/Appause/releases/latest',
   githubReleaseUrl: 'https://github.com/Shmily0826/Appause/releases/latest'
 };

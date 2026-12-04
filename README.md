@@ -11,17 +11,17 @@ continue.
 
 **Website:** [shmily0826.github.io/Appause](https://shmily0826.github.io/Appause/) · [中文](https://shmily0826.github.io/Appause/zh.html)
 
-## Latest download: v0.5.51 Public Beta
+## Latest download: v0.5.52 Public Beta
 
 Download the signed APK from the [latest GitHub release](https://github.com/Shmily0826/Appause/releases/latest). Expand **Assets** and choose the `.apk` file.
 For downloads from China, use the [Lanzou mirror](https://shmily0826.lanzoup.com/b01eunt29a), currently v0.5.51, password **1234**.
 
 - Package: `com.appause.android`
-- versionCode: `103`
-- SHA-256: `943fb1e92a7e4eb0c6cfbe18ee6cd6842e6aee63a9edbde72415803da51dffbf`
+- versionCode: `104`
+- SHA-256: `57a9bf1cea6147bd153c518395de86ef5110e6b3ba294e6aea0ef47fecaef370`
 
-This release adds a button to request a free lifetime Pro code by email after your trial.
-See the [v0.5.51 public beta release](https://github.com/Shmily0826/Appause/releases/tag/v0.5.51) for release notes.
+This release improves lifetime Pro redemption with progress feedback, clearer errors, and optional copyable diagnostics.
+See the [v0.5.52 public beta release](https://github.com/Shmily0826/Appause/releases/tag/v0.5.52) for release notes.
 
 Future public release APKs use `Appause-v<version>.apk`. The Android
 `versionCode` is internal metadata and is not part of the public filename.
@@ -131,6 +131,7 @@ If Appause misbehaves on your phone, please
 - [Install guide](docs/INSTALL.md)
 - [Privacy policy](PRIVACY.md)
 - [GitHub Issues](https://github.com/Shmily0826/Appause/issues)
+- [v0.5.52 Public Beta Release](https://github.com/Shmily0826/Appause/releases/tag/v0.5.52)
 - [v0.5.51 Public Beta Release](https://github.com/Shmily0826/Appause/releases/tag/v0.5.51)
 - [v0.5.50 Public Beta Release](https://github.com/Shmily0826/Appause/releases/tag/v0.5.50)
 - [v0.5.49 Public Beta Release](https://github.com/Shmily0826/Appause/releases/tag/v0.5.49)
