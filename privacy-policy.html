@@ -107,18 +107,17 @@
     <nav aria-label="Language"><a href="privacy-policy.html" lang="en" hreflang="en" aria-current="page">English</a> | <a href="privacy-policy.zh-CN.html" lang="zh-CN" hreflang="zh-CN">简体中文</a></nav>
     <header>
       <h1>Appause Privacy Policy</h1>
-      <div class="meta">Effective: 2026-07-29 · Updated: 2026-10-23</div>
+      <div class="meta">Effective: 2026-07-29 · Updated: 2026-12-05</div>
     </header>
 
-    <p>Appause is built around a single promise: <strong>your groups, cooldowns, and usage stats never leave your device.</strong> The only exceptions are things you start yourself — Pro activation and feedback — and this policy spells out exactly what they send.</p>
     <p>This document explains what we collect, what we don't, and the permissions the app uses. It is written for non-experts. If anything is unclear, open an issue on the project repository.</p>
 
     <h2>What we collect</h2>
-    <p><strong>Almost nothing.</strong> Appause does not collect or transmit your personal information. Your app groups, cooldowns, and usage stats are stored <strong>locally</strong> and never leave your device.</p>
+    <p>Your app groups, cooldowns, and usage stats are stored <strong>on your device</strong>. A feedback report you choose to send may include group names and app package names from the preview described below.</p>
     <ul>
       <li>There is no account, no login, and no registration.</li>
       <li>The app makes <strong>no network requests during normal use</strong> — no analytics, no crash reporters, no advertisements, and no third-party SDKs.</li>
-      <li>The network is used in <strong>three</strong> situations, all of them things you start: <strong>starting the Pro trial</strong>, <strong>redeeming a code</strong>, and <strong>sending feedback</strong>. Starting a trial or redeeming a code sends a device fingerprint (a SHA-256 hash of an on-device key) to the activation server; the server returns a signed license token that is <strong>verified on your device</strong> and works offline afterwards. The server keeps that fingerprint together with the trial or redemption time, the expiry time, and the license status, so each device gets one trial and each code binds to at most 3 devices. The fingerprint is generated on your device and contains no name, phone number, or hardware serial, but it stays the same until Appause is uninstalled, so it is a pseudonymous device identifier. The server never receives your groups, stats, or which apps you use. It holds no browsing history, messages, or app usage.</li>
+      <li>The network is used in <strong>three</strong> situations, all of them things you start: <strong>starting the Pro trial</strong>, <strong>redeeming a code</strong>, and <strong>sending feedback</strong>. Starting a trial or redeeming a code sends a device fingerprint (a SHA-256 hash of an on-device key) to the activation server; the server returns a signed license token that is <strong>verified on your device</strong> and works offline afterwards. The server keeps that fingerprint together with the trial or redemption time, the expiry time, and the license status, so each device gets one trial and each code binds to at most 3 devices. The fingerprint is generated on your device and contains no name, phone number, or hardware serial, but it stays the same until Appause is uninstalled, so it is a pseudonymous device identifier. Trial and redemption requests exclude your groups, stats, and app usage.</li>
       <li>Feedback is sent <strong>only when you choose to</strong> (Settings → Feedback); the app never uploads it automatically. Before sending, the app shows your message, optional contact detail, device/app metadata, and a diagnostic snapshot. The snapshot may include service and permission state, recent foreground/interception state, configured group names, and package names. It does not include screen content, messages, account information, or a chronological usage history. You can send the displayed report through Appause, email, or a pre-filled GitHub issue.</li>
       <li>All configuration (your app groups, cooldowns, and usage stats) is stored <strong>locally</strong> in an on-device database (Room) and preferences store (DataStore).</li>
     </ul>
@@ -158,6 +157,7 @@
     <h2>Website source counters / 网站来源统计</h2>
     <p>The landing website stores aggregate page-load and download-link click counts for Reddit, V2EX, or unknown sources. This feature stores no cookies, browser storage, IP addresses, full referring URLs or device identifiers. Repeats and automated traffic may be counted; these are not installs or unique people. Hosting providers process network requests under their own policies. The Android app is unchanged.</p>
     <p>落地页按 Reddit、V2EX 或未知来源累计访问及下载链接点击。本功能不保存 Cookie、浏览器存储、IP、完整来源网址或设备标识；可能包括重复访问和自动流量，不代表安装量或独立人数。Android 应用不增加联网行为。</p>
+    <p>The activation server keeps a separate aggregate count of requests to a download endpoint. GitHub and mirrors report their own file download counts. These figures can include repeats and cannot establish how many people installed Appause.</p>
     <h2>Changes</h2>
     <p>If this policy changes, the updated version will be posted in <code>PRIVACY.md</code> and on this page.</p>
 

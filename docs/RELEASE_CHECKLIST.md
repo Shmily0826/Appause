@@ -1,15 +1,11 @@
 # Appause 发版清单（Release Checklist）
 
-> 面向准备给陌生用户使用的发版流程。当前候选版本为 v0.5.49 / versionCode 101，上一版为 v0.5.48 / 100。
-> 安装包：`output/Appause-v0.5.49.apk`。
-> SHA-256：`7fb1f88a3b2d3821e7517789d65347970f75852e48d4db8ef979b3a0d3f14b57`。
-> 本次修复划掉目标应用后台并重新打开后，按主页键或最近任务键导致暂停页重复弹出的问题。验证结果与未测范围记录在本版 GitHub Release 中。
-> 英文页面优先 GitHub 文件下载，中文页面优先蓝奏云分享页（密码 1234）。部署前核对两个渠道的文件版本，部署后核对公开入口。
+每次发版以 GitHub 最新公开版和本次候选 APK 为准。在当次 GitHub Release 中记录版本、
+安装包 SHA-256、已验证的场景与未测范围。
 
 ## 1. 版本与构建配置
 
-- [ ] `app/build.gradle.kts`：相对上一版递增 versionCode（当前 101 / v0.5.49；上一版 100 / v0.5.48），`versionName` 按语义更新
-  - debug flavor 的 `versionNameSuffix = "-debug"` 依赖 **更高的** versionCode 保证共存，勿降
+- [ ] 核对 GitHub 最新公开版的版本号，更新 `app/build.gradle.kts` 中的 `versionName`，并将 `versionCode` 增至高于上一公开版
 - [ ] minSdk 26 / targetSdk 未被意外改动；新增依赖在 version catalog（`gradle/libs.versions.toml`），未硬编码版本号
 - [ ] `./gradlew assembleDebug` 与 `./gradlew assembleRelease` 均通过（需 `JAVA_HOME=D:\Dev-Setup\jdk`）
 
@@ -19,8 +15,8 @@
 - [ ] `signing.properties` / `*.jks` / `*.keystore` 未被暂存（`.gitignore` 有规则，确认未被 `git add -f` 过）
 - [ ] `git log --diff-filter=A -- worker/.dev.vars signing.properties` 为空——历史上从未提交过密钥
 - [ ] `canRetrieveWindowContent = false` 仍为 false（`AndroidManifest.xml` 的 service 配置），只读包名
-- [ ] 新增代码没有引入网络上报/统计 SDK；反馈只走系统 Intent（`ui/feedback`）
-- [ ] `PRIVACY.md` / `privacy-policy.html` 与实际行为一致（新权限、新数据流都要补进去）
+- [ ] 核对没有新增自动上报。反馈只在用户预览报告并主动发送后传出
+- [ ] 核对 `PRIVACY.md`、`privacy-policy.html`、`privacy-policy.zh-CN.html` 与实际行为一致，包括新增权限和数据流
 
 ## 3. 功能行为确认
 
@@ -53,14 +49,16 @@
 
 - [ ] `./gradlew assembleRelease` 产出 `app/build/outputs/apk/release/app-release.apk`
 - [ ] `python scripts/release/make_release.py` 复制为 `output/Appause-v<版本>.apk`（脚本读 gradle 里的版本号，勿手改名）
+- [ ] 核对最终 APK 的包名、版本号和签名，计算该文件的 SHA-256 并写入当次 GitHub Release
 - [ ] 手动安装这个最终 APK 做一次冒烟（装的是"用户拿到的那个文件"，不是 debug 包）
 - [ ] 旧版本 APK 不再堆积在 `output/`（只留最新 release + 当前 debug）
 
 ## 7. 发布物料
 
 - [ ] GitHub Release 的说明写好本版面向用户的变更（不写内部 Task ID）
-- [ ] GitHub Pages（根目录 `index.html` / `privacy-policy.html`）版本信息、下载说明与新版一致
-- [ ] `docs/INSTALL.md` 安装步骤仍准确（权限授予路径、使用情况访问说明）
+- [ ] 核对中英文落地页、`assets/landing/release.js`、两个 README 和 `docs/INSTALL.md` 的版本、下载入口及 SHA-256
+- [ ] 官网主下载入口指向 GitHub 最新发布页。确认蓝奏云镜像实际可用的版本后再更新镜像说明
+- [ ] 核对 `docs/INSTALL.md` 的安装步骤、权限授予路径和使用情况访问说明
 - [ ] 应用内 onboarding / About 的版本号显示正确（如有）
 - [ ] 截图（`images/screenshots/en/` 与 `images/screenshots/zh/`，会发布到 Pages）与新 UI 一致
 
@@ -74,4 +72,5 @@
 ## 9. 发布后
 
 - [ ] 记录发版时间与 versionCode，便于回溯 CrashLog / PersistentLog 的用户反馈
+- [ ] 检查 GitHub Latest 上的 APK 和中英文官网的下载入口，确认它们指向本次公开版本
 - [ ] 遇到 OEM 相关 bug 时：先在 `docs/INTERCEPTION_PROTOCOL.md` §9 找已有风险条目，再开新修复任务
