@@ -664,7 +664,10 @@ a { color: inherit; }
 @media (max-width: 520px) {
   .stage-grid { grid-template-columns: minmax(0, 1fr); justify-items: center; }
   .steps { width: 100%; }
-  .phone { --phone-w: min(13rem, 70vw); }
+  /* Wider than before so the demo's reason buttons stay large enough to tap. */
+  .phone { --phone-w: min(17rem, 80vw); }
+  /* Only two section links fit beside the brand; the rest stay reachable by scrolling. */
+  .nav-extra { display: none; }
   /* The mobile download bar already gives a permanent way to download,
      so the header does not need to stick and take screen space. */
   .top { position: static; }
@@ -757,6 +760,9 @@ h3 { margin: 0 0 0.35rem; font-size: var(--t-lead); font-weight: 650; line-heigh
 }
 
 .install p, .note { margin: 0; color: var(--ink-soft); }
+/* Almost everyone who installs from a browser on Android 13+ hits this, so it sits in the steps, not only in the FAQ. */
+.install .tip { margin-top: 0.6rem; padding: 0.6rem 0.8rem; background: var(--surface); border: 1px solid var(--rule); font-size: var(--t-sm); }
+.install .tip strong { color: var(--ink); }
 
 .note { max-width: 34rem; margin-top: 1.25rem; font-size: var(--t-sm); }
 
@@ -798,18 +804,41 @@ h3 { margin: 0 0 0.35rem; font-size: var(--t-lead); font-weight: 650; line-heigh
 
 /* ---------- free and Pro ---------- */
 
-.plans {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+/* One table instead of two lists, so each feature reads across Free and Pro on every screen width. */
+.compare {
+  width: 100%;
+  max-width: 46rem;
+  border-collapse: collapse;
+  /* Fixed layout keeps the Free and Pro columns exactly the same width. */
+  table-layout: fixed;
   border-top: 2px solid var(--ink);
+  line-height: 1.45;
 }
 
-.plans > div { padding: 1.25rem 2rem 1.5rem 0; }
-.plans > div + div { padding-left: 2rem; border-left: 1px solid var(--rule); }
+.compare th, .compare td {
+  padding: 0.8rem 0.75rem;
+  border-bottom: 1px solid var(--rule);
+  text-align: center;
+  vertical-align: top;
+}
 
-.plans ul { margin: 0.75rem 0 0; padding: 0; list-style: none; }
-.plans li { padding: 0.55rem 0; border-top: 1px solid var(--rule); color: var(--ink-soft); }
-.plans li b { color: var(--ink); font-weight: 650; }
+.compare thead th { font-size: var(--t-sm); font-weight: 650; color: var(--ink-soft); }
+.compare thead th.is-pro { color: var(--cobalt-deep); }
+
+.compare tbody th { padding-left: 0; text-align: left; font-weight: 650; color: var(--ink); }
+.compare tbody th span { display: block; margin-top: 0.1rem; color: var(--ink-soft); font-size: var(--t-sm); font-weight: 400; }
+
+/* Value columns stay narrow and equal so the eye can compare straight down. */
+.compare thead th, .compare td { width: 6.5rem; }
+.compare td { color: var(--ink-soft); white-space: nowrap; }
+.compare thead td { width: auto; }
+.compare .is-pro { background: rgba(41, 98, 255, 0.06); }
+
+.compare i { font-style: normal; font-weight: 700; color: var(--cobalt); }
+.compare i.no { font-weight: 400; color: var(--app-outline); }
+
+/* Rows where Free and Pro actually differ: the Pro value is the point, so it carries the weight. */
+.compare .is-diff td.is-pro { color: var(--ink); font-weight: 650; }
 
 .order {
   max-width: 40rem;
@@ -936,7 +965,7 @@ code {
 .foot a { display: inline-block; padding-block: 0.5rem; }
 .foot p { margin: 0.75rem 0 0; }
 
-/* ---------- mobile download bar: appears after the hero, hides at the download section ---------- */
+/* ---------- mobile download bar ---------- */
 
 .bar {
   position: fixed;
@@ -966,9 +995,9 @@ code {
 
 @media (max-width: 720px) {
   .perm-group { grid-template-columns: minmax(0, 1fr); }
-  .plans { grid-template-columns: minmax(0, 1fr); }
-  .plans > div, .plans > div + div { padding: 1.25rem 0; border-left: 0; }
-  .plans > div + div { border-top: 1px solid var(--rule); }
+  .compare th, .compare td { padding-inline: 0.4rem; }
+  .compare thead th, .compare td { width: 5.5rem; font-size: var(--t-sm); }
+  .compare thead td { width: auto; }
 }
 
 @media (max-width: 520px) {
@@ -976,6 +1005,8 @@ code {
   .foot { padding-bottom: 5.5rem; }
   .download .btn { width: 100%; }
   .spec div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  /* Package name, versionCode and file name are for developers; phones show what a visitor needs. */
+  .spec .spec-dev { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1004,4 +1035,3 @@ code {
   .faq-split { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
 }
 
-.download-note { color: var(--ink-soft); font-size: var(--t-sm); max-width: 42ch; }

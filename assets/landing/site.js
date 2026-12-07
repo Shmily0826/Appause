@@ -192,8 +192,9 @@
   }
 })();
 
-/* Mobile download bar: shows once the hero has scrolled away,
-   and steps aside while the download section itself is on screen. */
+/* Mobile download bar: shows once the hero has scrolled away, but only while the reader
+   scrolls back up, so it never sits on top of the text they are reading.
+   It also steps aside at the download section, which has its own buttons. */
 (function () {
   var bar = document.querySelector('[data-bar]');
   var hero = document.querySelector('.hero');
@@ -201,7 +202,27 @@
   if (!bar || !hero || !dl || !('IntersectionObserver' in window)) { return; }
   var heroOut = false;
   var dlIn = false;
-  var apply = function () { bar.classList.toggle('show', heroOut && !dlIn); };
+  var goingUp = false;
+  var lastY = window.scrollY;
+  var apply = function () { bar.classList.toggle('show', heroOut && !dlIn && goingUp); };
+  window.addEventListener('scroll', function () {
+    var y = window.scrollY;
+    // Ignore tiny movements so the bar does not flicker during momentum scrolling.
+    if (Math.abs(y - lastY) < 12) { return; }
+    goingUp = y < lastY;
+    lastY = y;
+    apply();
+  }, { passive: true });
   new IntersectionObserver(function (e) { heroOut = !e[0].isIntersecting; apply(); }).observe(hero);
   new IntersectionObserver(function (e) { dlIn = e[0].isIntersecting; apply(); }).observe(dl);
+})();
+
+/* Links such as #faq-restricted point at a closed <details>; open it so the answer is visible on arrival. */
+(function () {
+  var openTarget = function () {
+    var el = location.hash && document.getElementById(location.hash.slice(1));
+    if (el && el.tagName === 'DETAILS') { el.open = true; }
+  };
+  window.addEventListener('hashchange', openTarget);
+  openTarget();
 })();
