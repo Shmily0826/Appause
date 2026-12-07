@@ -16,17 +16,26 @@
 
 :root {
   /* page */
-  --paper: #f5f7fc;
+  /* Soft cool-grey paper: near-white with black text glared on long reads.
+     Body text on paper is 9.3:1, secondary 5.5:1, both above WCAG AA. */
+  --paper: #eef1f6;
+  /* App material only (inside the phone). */
   --surface: #ffffff;
-  --ink: #1b1b1f;
-  --ink-soft: #4a4f63;
-  --rule: #d9dee8;
+  /* Page cards (download box, tips): a little lighter than the paper, not pure white. */
+  --card: #f8f9fb;
+  --ink: #1f2229;
+  --ink-soft: #5c6170;
+  /* Reading text for paragraphs; --ink-soft is for secondary details (specs, captions, footer). */
+  --ink-body: #3a3f4d;
+  --rule: #d3d8e2;
   --cobalt: #2962ff;
   --cobalt-deep: #1a4ad6;
   --wash: #dce3ff;
   --wash-ink: #14308f;
   --amber: #ff8f00;
   --amber-deep: #a65400;
+  /* Darker amber for text on the stage wash, so it passes 4.5:1. */
+  --amber-ink: #8a4500;
 
   /* app (only used inside the phone) */
   --app-outline: #7a7e8c;
@@ -42,6 +51,7 @@
   /* type scale: the only six sizes on the page */
   --t-sm: 0.875rem;
   --t-body: 1rem;
+  --t-note: 0.9375rem;
   --t-lead: 1.125rem;
   --t-h3: 1.5rem;
   --t-h2: clamp(1.875rem, 4vw, 2.25rem);
@@ -68,6 +78,9 @@ body {
 :lang(zh) body, body:lang(zh) { line-height: 1.75; }
 
 img { display: block; max-width: 100%; height: auto; }
+
+/* Browsers that support it move a word down so a paragraph never ends on one or two lonely characters. */
+p, li, dd, dt, summary, th { text-wrap: pretty; }
 
 a { color: inherit; }
 
@@ -129,7 +142,7 @@ a { color: inherit; }
 }
 
 .nav a {
-  padding-block: 0.6rem;
+  padding-block: 0.7rem;
   color: var(--ink-soft);
   text-decoration: none;
   white-space: nowrap;
@@ -147,7 +160,7 @@ a { color: inherit; }
 }
 
 .lang {
-  padding-block: 0.6rem;
+  padding-block: 0.7rem;
   color: var(--ink-soft);
   text-decoration: underline;
   text-underline-offset: 0.25em;
@@ -178,7 +191,7 @@ a { color: inherit; }
 /* Two link styles only: standalone links are cobalt 600; links inside sentences
    inherit the text colour and keep the underline (the default `a` rule). */
 .link, .more-links a {
-  color: var(--cobalt);
+  color: var(--cobalt-deep);
   font-weight: 600;
   text-underline-offset: 0.25em;
 }
@@ -187,7 +200,7 @@ a { color: inherit; }
 
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 37rem);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 40rem);
   gap: clamp(2rem, 6vw, 5rem);
   align-items: center;
   padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(3rem, 7vw, 5.5rem);
@@ -207,7 +220,7 @@ a { color: inherit; }
 .lede {
   max-width: 30rem;
   margin: 0 0 2rem;
-  color: var(--ink-soft);
+  color: var(--ink-body);
   font-size: var(--t-lead);
 }
 
@@ -219,6 +232,10 @@ a { color: inherit; }
   align-items: center;
   gap: 0.75rem 1.5rem;
 }
+
+/* Quiet line under the main button: password and the second download route. */
+.cta-sub { margin: 0.75rem 0 0; color: var(--ink-soft); font-size: var(--t-sm); }
+.cta-sub strong { color: var(--ink); }
 
 .facts {
   max-width: 30rem;
@@ -238,7 +255,7 @@ a { color: inherit; }
 
 .stage-grid {
   display: grid;
-  grid-template-columns: auto minmax(11rem, 1fr);
+  grid-template-columns: auto minmax(12.5rem, 1fr);
   gap: 1.75rem;
   align-items: center;
 }
@@ -290,7 +307,7 @@ a { color: inherit; }
 }
 
 /* While counting down, step 2 is the "time is passing" step, so it turns amber. */
-.steps li.is-now.is-wait { color: var(--amber-deep); }
+.steps li.is-now.is-wait { color: var(--amber-ink); }
 
 .stage-note {
   margin: 1rem 0 0;
@@ -299,8 +316,6 @@ a { color: inherit; }
   line-height: 1.5;
 }
 
-/* One-line summary of the three steps, shown only on phones where the list is hidden. */
-.steps-line { display: none; margin: 0; color: var(--wash-ink); font-size: var(--t-sm); font-weight: 600; text-align: center; }
 
 .tabs { display: flex; gap: 0.5rem; margin-top: 1rem; }
 .tabs[hidden] { display: none; }
@@ -340,7 +355,7 @@ a { color: inherit; }
 .phone {
   /* 1dp in the app = --dp here. Every size inside the phone is written in dp
      measured from the real 1080 px (= 360 dp) screenshots. */
-  --phone-w: 16.5rem;
+  --phone-w: 18.5rem;
   --dp: calc(var(--phone-w) / 360);
   position: relative;
   width: var(--phone-w);
@@ -397,7 +412,8 @@ a { color: inherit; }
   border: 0;
   background: none;
   font: inherit;
-  font-size: calc(11 * var(--dp));
+  /* max(): the phone is drawn smaller than a real one, so labels get a readable floor. */
+  font-size: max(11px, calc(11 * var(--dp)));
   color: #2b2f3a;
 }
 
@@ -439,7 +455,7 @@ a { color: inherit; }
   border-radius: calc(12 * var(--dp));
   background: rgb(27 27 31 / 0.82);
   color: #fff;
-  font-size: calc(13 * var(--dp));
+  font-size: max(12px, calc(13 * var(--dp)));
   line-height: 1.4;
   text-align: left;
 }
@@ -497,7 +513,7 @@ a { color: inherit; }
 .pause-prompt {
   margin: 0;
   padding-inline: calc(8 * var(--dp));
-  font-size: calc(15 * var(--dp));
+  font-size: max(12px, calc(15 * var(--dp)));
   line-height: 1.45;
   color: var(--app-prompt);
   text-align: center;
@@ -560,7 +576,7 @@ a { color: inherit; }
   background: var(--surface);
   color: var(--cobalt);
   font: inherit;
-  font-size: calc(14 * var(--dp));
+  font-size: max(12px, calc(14 * var(--dp)));
   font-weight: 500;
   line-height: 1.15;
   cursor: pointer;
@@ -581,7 +597,7 @@ a { color: inherit; }
   background: var(--cobalt);
   color: #fff;
   font: inherit;
-  font-size: calc(15 * var(--dp));
+  font-size: max(13px, calc(15 * var(--dp)));
   font-weight: 500;
   cursor: pointer;
 }
@@ -599,7 +615,7 @@ a { color: inherit; }
   background: none;
   color: var(--cobalt);
   font: inherit;
-  font-size: calc(15 * var(--dp));
+  font-size: max(13px, calc(15 * var(--dp)));
   font-weight: 500;
   cursor: pointer;
 }
@@ -666,13 +682,16 @@ a { color: inherit; }
   .steps { width: 100%; }
   /* Wider than before so the demo's reason buttons stay large enough to tap. */
   .phone { --phone-w: min(17rem, 80vw); }
+  /* Tighter hero so the demo starts higher on the first screen. */
+  .hero { gap: 1.75rem; padding-block: 1.75rem 2.5rem; }
+  .hero h1 { margin-bottom: 1rem; font-size: 2.5rem; }
+  .lede { margin-bottom: 1.25rem; font-size: var(--t-body); }
+  .facts { margin-top: 1rem; }
   /* Only two section links fit beside the brand; the rest stay reachable by scrolling. */
   .nav-extra { display: none; }
   /* The mobile download bar already gives a permanent way to download,
      so the header does not need to stick and take screen space. */
   .top { position: static; }
-  .steps { display: none; }
-  .steps-line { display: block; }
   .stage-note { text-align: center; }
   .cta .btn { flex: 1 1 100%; }
   .top-end .btn-sm { display: none; }
@@ -709,19 +728,28 @@ a { color: inherit; }
 
 :lang(zh) .section-head h2 { line-height: 1.35; letter-spacing: 0.02em; }
 
-.section-head p { margin: 0; color: var(--ink-soft); font-size: var(--t-lead); }
+.section-head p { margin: 0; color: var(--ink-body); font-size: var(--t-lead); }
+
+/* Chinese has no serif face on many Android phones and would fall back unpredictably,
+   so Chinese headings use the same sans family as the text. */
+:lang(zh) .hero h1, :lang(zh) .section-head h2, :lang(zh) .download h2 {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  letter-spacing: 0;
+}
 
 h3 { margin: 0 0 0.35rem; font-size: var(--t-lead); font-weight: 650; line-height: 1.4; }
 
 /* Two columns: copy on the left, an app screen on the right. */
 .split {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 42rem) minmax(15rem, 1fr);
   gap: clamp(2rem, 6vw, 5rem);
   align-items: start;
 }
 
-.split .phone { --phone-w: 15rem; aspect-ratio: auto; }
+/* 17rem instead of 15rem: at 15rem the app's 11sp labels came out about 7px. */
+.split .phone { --phone-w: 17rem; aspect-ratio: auto; justify-self: center; }
 .split .phone img { width: 100%; }
 .shot { margin: 0; }
 
@@ -734,21 +762,18 @@ h3 { margin: 0 0 0.35rem; font-size: var(--t-lead); font-weight: 650; line-heigh
   counter-reset: inst;
 }
 
-.install li {
+.install > li {
   counter-increment: inst;
   position: relative;
-  padding: 1.25rem 0 1.25rem 3rem;
-  border-top: 1px solid var(--rule);
+  padding: 0 0 1.75rem 3rem;
   max-width: 34rem;
 }
 
-.install li:last-child { border-bottom: 1px solid var(--rule); }
-
-.install li::before {
+.install > li::before {
   content: counter(inst);
   position: absolute;
   left: 0;
-  top: 1.3rem;
+  top: 0;
   width: 1.9rem;
   height: 1.9rem;
   display: grid;
@@ -759,48 +784,56 @@ h3 { margin: 0 0 0.35rem; font-size: var(--t-lead); font-weight: 650; line-heigh
   font-weight: 700;
 }
 
-.install p, .note { margin: 0; color: var(--ink-soft); }
+.install p { margin: 0; color: var(--ink-body); }
 /* Almost everyone who installs from a browser on Android 13+ hits this, so it sits in the steps, not only in the FAQ. */
-.install .tip { margin-top: 0.6rem; padding: 0.6rem 0.8rem; background: var(--surface); border: 1px solid var(--rule); font-size: var(--t-sm); }
+.install .tip { margin-top: 0.75rem; padding: 0.7rem 0.9rem; background: var(--card); border: 1px solid var(--rule); font-size: var(--t-note); }
 .install .tip strong { color: var(--ink); }
 
-.note { max-width: 34rem; margin-top: 1.25rem; font-size: var(--t-sm); }
+/* ---------- permissions inside install step 2 ---------- */
 
-/* ---------- permissions: grouped by which phones need them ---------- */
+.perm-list { margin: 0.25rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; }
+.perm-list li { position: relative; padding-left: 1rem; color: var(--ink-body); }
+.perm-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.7em;
+  width: 0.35rem;
+  height: 0.35rem;
+  border-radius: 50%;
+  background: var(--cobalt-deep);
+}
+.perm-list strong { color: var(--ink); font-weight: 650; }
 
-.perm-group {
+/* Secondary detail that most visitors can skip: closed by default. */
+.more { margin-top: 0.75rem; }
+.more summary {
+  display: inline-block;
+  padding-block: 0.6rem;
+  color: var(--cobalt-deep);
+  font-size: var(--t-note);
+  font-weight: 600;
+  cursor: pointer;
+}
+.more summary::-webkit-details-marker { display: none; }
+.more summary::after { content: " +"; }
+.more[open] summary::after { content: " −"; }
+.more p { margin: 0.25rem 0 0; font-size: var(--t-note); }
+.more .order { margin-top: 0.25rem; }
+
+/* ---------- what else it does ---------- */
+
+.features {
+  margin: 0;
+  padding: 0;
+  list-style: none;
   display: grid;
-  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
-  gap: 1rem clamp(1.5rem, 5vw, 4rem);
-  padding-block: 1.5rem;
-  border-top: 1px solid var(--rule);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem 2.5rem;
 }
-
-.perm-group:last-of-type { border-bottom: 1px solid var(--rule); }
-
-.perm-group h3 { font-size: var(--t-body); }
-
-/* Only the "every phone" group gets the strong ink rule: it is the one hard requirement. */
-.perm-group.is-all { border-top: 2px solid var(--ink); }
-
-.perm-group dl { margin: 0; display: grid; gap: 1.1rem; }
-.perm-group dt { font-weight: 650; }
-.perm-group dd { margin: 0.15rem 0 0; color: var(--ink-soft); max-width: 40rem; }
-
-.privacy {
-  max-width: 44rem;
-  margin: 2rem 0 0;
-  color: var(--ink-soft);
-}
-
-.privacy strong { color: var(--ink); }
-
-/* ---------- record ---------- */
-
-.facts-list { margin: 0; display: grid; gap: 1rem; max-width: 32rem; }
-.facts-list div { padding-top: 1rem; border-top: 1px solid var(--rule); }
-.facts-list dt { font-weight: 650; }
-.facts-list dd { margin: 0.15rem 0 0; color: var(--ink-soft); }
+.features li { padding-top: 1rem; border-top: 2px solid var(--ink); }
+.features p { margin: 0; color: var(--ink-body); }
+.features a { white-space: nowrap; }
 
 /* ---------- free and Pro ---------- */
 
@@ -835,7 +868,8 @@ h3 { margin: 0 0 0.35rem; font-size: var(--t-lead); font-weight: 650; line-heigh
 .compare .is-pro { background: rgba(41, 98, 255, 0.06); }
 
 .compare i { font-style: normal; font-weight: 700; color: var(--cobalt); }
-.compare i.no { font-weight: 400; color: var(--app-outline); }
+/* Darker than the outline grey: this dash carries "not included", so it needs 4.5:1. */
+.compare i.no { font-weight: 400; color: #5f6370; }
 
 /* Rows where Free and Pro actually differ: the Pro value is the point, so it carries the weight. */
 .compare .is-diff td.is-pro { color: var(--ink); font-weight: 650; }
@@ -843,6 +877,7 @@ h3 { margin: 0 0 0.35rem; font-size: var(--t-lead); font-weight: 650; line-heigh
 .order {
   max-width: 40rem;
   margin: 2rem 0 0;
+  color: var(--ink-body);
   padding: 0 0 0 1.4rem;
   display: grid;
   gap: 0.5rem;
@@ -890,7 +925,7 @@ code {
   background: linear-gradient(var(--ink), var(--ink)) center / 100% 2px no-repeat;
 }
 
-.faq details p { margin: 0 0 1rem; color: var(--ink-soft); }
+.faq details p { margin: 0 0 1rem; color: var(--ink-body); }
 
 /* ---------- download ---------- */
 
@@ -900,7 +935,7 @@ code {
   gap: clamp(2rem, 6vw, 5rem);
   padding: clamp(1.5rem, 4vw, 3rem);
   border: 1px solid var(--rule);
-  background: var(--surface);
+  background: var(--card);
 }
 
 .download h2 {
@@ -911,7 +946,20 @@ code {
   line-height: 1.15;
 }
 
-.download .meta { margin: 0 0 1.5rem; color: var(--ink-soft); }
+.download h2 { margin-bottom: 1.25rem; }
+/* "Public beta" sits in the heading as a small label instead of its own line. */
+.tag {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-family: var(--font-sans);
+  font-size: var(--t-sm);
+  font-weight: 400;
+  vertical-align: middle;
+}
+.size-note { color: var(--ink-soft); }
 
 .spec { margin: 0; }
 .spec div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 1rem; padding: 0.55rem 0; border-top: 1px solid var(--rule); }
@@ -948,7 +996,7 @@ code {
   font-size: var(--t-sm);
 }
 
-.more-links a { display: inline-block; padding-block: 0.6rem; }
+.more-links a { display: inline-block; padding-block: 0.7rem; }
 
 .ios { max-width: 40rem; margin: 1.5rem 0 0; color: var(--ink-soft); font-size: var(--t-sm); }
 
@@ -962,7 +1010,7 @@ code {
 }
 
 .foot ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin: 0; padding: 0; list-style: none; }
-.foot a { display: inline-block; padding-block: 0.5rem; }
+.foot a { display: inline-block; padding-block: 0.7rem; }
 .foot p { margin: 0.75rem 0 0; }
 
 /* ---------- mobile download bar ---------- */
@@ -976,7 +1024,7 @@ code {
   display: none;
   align-items: center;
   gap: 1rem;
-  padding: 0.6rem 1rem calc(0.6rem + env(safe-area-inset-bottom, 0px));
+  padding: 0.4rem 1rem calc(0.4rem + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--rule);
   background: var(--paper);
   transform: translateY(110%);
@@ -994,15 +1042,60 @@ code {
 }
 
 @media (max-width: 720px) {
-  .perm-group { grid-template-columns: minmax(0, 1fr); }
+  .features { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  /* Stacked, four heavy rules in a row read as a list of warnings; a hairline is enough. */
+  .features li { border-top-width: 1px; border-top-color: var(--rule); }
   .compare th, .compare td { padding-inline: 0.4rem; }
   .compare thead th, .compare td { width: 5.5rem; font-size: var(--t-sm); }
   .compare thead td { width: auto; }
 }
 
 @media (max-width: 520px) {
+  /* Let each feature name use the full width and keep its two values together. */
+  .compare, .compare tbody { display: block; }
+  .compare thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .compare tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem;
+    padding-block: 0.65rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .compare tbody th {
+    grid-column: 1 / -1;
+    padding: 0;
+    border: 0;
+  }
+  /* Plain text, no filled boxes: filled cells looked like buttons. */
+  .compare tbody td {
+    width: auto;
+    padding: 0.15rem 0;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+    background: none;
+  }
+  .compare tbody td.is-pro { background: none; }
+  .compare tbody td::before {
+    content: "Free" / "";
+    margin-inline-end: 0.45rem;
+    color: var(--ink-soft);
+  }
+  :lang(zh) .compare tbody td::before { content: "免费" / ""; }
+  .compare tbody td.is-pro::before { content: "Pro" / ""; color: var(--cobalt-deep); }
   .bar { display: flex; }
-  .foot { padding-bottom: 5.5rem; }
+  .foot { padding-bottom: 5rem; }
+  /* At this width the app screenshots shrink until their text is unreadable (about 7px),
+     while still taking most of a screen. The text beside them already says the same. */
+  .split .shot { display: none; }
+  .section-head p { font-size: var(--t-body); }
+  h3 { font-size: 1.0625rem; }
   .download .btn { width: 100%; }
   .spec div { grid-template-columns: minmax(0, 1fr); gap: 0; }
   /* Package name, versionCode and file name are for developers; phones show what a visitor needs. */
@@ -1017,21 +1110,27 @@ code {
   .top, .bar, .skip, .stage { display: none; }
 }
 
-/* The source section has three short facts: lay them side by side on wide screens
-   instead of leaving the right half of the page empty. */
-.facts-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 2rem; max-width: none; }
-@media (max-width: 880px) { .facts-row { grid-template-columns: minmax(0, 1fr); gap: 1rem; } }
+/* Free and Pro: the table, with the lifetime-code steps beside it on wide screens. */
+.free-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 46rem) minmax(0, 22rem);
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: start;
+}
+.pro-how { padding: 1.25rem 1.5rem; border: 1px solid var(--rule); background: var(--card); }
+.pro-how h3 { margin: 0; font-size: var(--t-body); }
+.pro-how .order { margin-top: 0.75rem; font-size: var(--t-note); }
+@media (max-width: 880px) { .free-grid { grid-template-columns: minmax(0, 1fr); } }
 
-/* 10. FAQ: heading column on the left, questions on the right */
-.faq-split {
+/* Wide screens: heading column on the left, content on the right (FAQ). */
+.side, .faq-split {
   display: grid;
   grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
   gap: clamp(2rem, 6vw, 5rem);
   align-items: start;
 }
-.faq-split .section-head { margin-bottom: 0; }
+.side .section-head, .faq-split .section-head { margin-bottom: 0; }
 .faq-split .section-head p { font-size: var(--t-body); }
 @media (max-width: 880px) {
-  .faq-split { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .side, .faq-split { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
 }
-
