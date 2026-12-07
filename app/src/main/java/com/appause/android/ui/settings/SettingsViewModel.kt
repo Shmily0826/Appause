@@ -49,8 +49,8 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     val accessibilityHealth: StateFlow<AccessibilityHealthState> get() = systemStatus.accessibilityHealth
     val isUsageAccessGranted: StateFlow<Boolean> get() = systemStatus.isUsageAccessGranted
     val isIgnoringBattery: StateFlow<Boolean> get() = systemStatus.isIgnoringBattery
-    // "Display over other apps" (SYSTEM_ALERT_WINDOW): required on OEM ROMs
-    // (HyperOS/MIUI) where the overlay window otherwise can't be shown.
+    // "Display over other apps" (SYSTEM_ALERT_WINDOW): optional. The pause screen uses the
+    // accessibility overlay first; this only helps the fallback window on some ROMs.
     val canDrawOverlays: StateFlow<Boolean> get() = systemStatus.canDrawOverlays
 
     /** Whether the persistent monitoring notification is shown. Default true. */

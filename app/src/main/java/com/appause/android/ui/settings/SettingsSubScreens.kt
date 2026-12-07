@@ -356,35 +356,31 @@ fun PermissionsSettingsScreen(
             }
         }
 
-        // ── Display over other apps (required on OEM ROMs like HyperOS) ──
+        // ── Display over other apps (optional) ──
+        // The pause screen is drawn as an accessibility overlay (2032), which needs no
+        // permission. This one only helps the 2038 fallback on ROMs that reject 2032,
+        // so "not enabled" is shown as neutral "Optional", never as a red error.
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.overlay_permission), style = MaterialTheme.typography.titleMedium)
                     Spacer(modifier = Modifier.weight(1f))
                     Text(
-                        text = stringResource(if (canDrawOverlays) R.string.status_enabled else R.string.status_disabled),
+                        text = stringResource(if (canDrawOverlays) R.string.status_enabled else R.string.optional_badge),
                         style = MaterialTheme.typography.labelMedium,
-                        color = if (canDrawOverlays) enabledGreen else MaterialTheme.colorScheme.error
+                        color = if (canDrawOverlays) enabledGreen else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = stringResource(if (canDrawOverlays) R.string.overlay_granted else R.string.overlay_not_granted),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = if (canDrawOverlays) enabledGreen else MaterialTheme.colorScheme.error
+                    text = stringResource(R.string.overlay_permission_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Spacer(modifier = Modifier.height(8.dp))
                 if (!canDrawOverlays) {
-                    Text(
-                        text = stringResource(R.string.overlay_permission_desc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
                     Spacer(modifier = Modifier.height(8.dp))
-                }
-                if (!canDrawOverlays) {
-                    Button(onClick = {
+                    // Outlined rather than filled: this is an optional fix, not a setup step.
+                    OutlinedButton(onClick = {
                         val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION).apply {
                             data = Uri.parse("package:${context.packageName}")
                         }

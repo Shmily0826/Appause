@@ -51,7 +51,6 @@
     <string name="required_permissions_accessibility">无障碍服务 — 检测当前前台应用</string>
     <string name="required_permissions_accessibility_disconnected">无障碍权限已开启，但服务尚未连接</string>
     <string name="required_permissions_accessibility_unverified">无障碍服务 — 状态尚未确认</string>
-    <string name="required_permissions_overlay">显示悬浮窗 — 在目标应用上显示暂停页</string>
     <string name="required_permissions_usage">使用情况访问 — 确认真正在屏幕上的应用</string>
     <string name="required_permissions_action">去开启</string>
     <string name="setup_checklist_title">完成使用前准备</string>
@@ -283,7 +282,7 @@
 
     <!-- 显示悬浮窗（在其它应用上层显示暂停页，部分国产 ROM 必需） -->
     <string name="overlay_permission">显示悬浮窗</string>
-    <string name="overlay_permission_desc">允许 Appause 在其它应用上方显示暂停页。在小米/红米等机型上，若不开此权限，暂停页可能被目标应用（如小红书）自动顶掉而看不见。</string>
+    <string name="overlay_permission_desc">暂停页通常由无障碍服务直接显示，不需要这个权限。只有暂停页不显示或被盖住时，再开启试试。</string>
     <string name="open_overlay_settings">打开显示悬浮窗设置</string>
 
     <!-- 设置页：权限说明与开源声明 -->
@@ -297,10 +296,6 @@
     <string name="open_source_footer_body">Appause 是 MIT 开源项目，源代码可在 GitHub 上查看。我们不上传任何个人数据，也无需注册账号，没有任何恶意代码或广告追踪。</string>
     <string name="github_repo_button">查看 GitHub 仓库</string>
     <string name="github_repo_url">https://github.com/Shmily0826/Appause</string>
-    <string name="overlay_granted">已授权 — 暂停页可正常覆盖在最上层</string>
-    <string name="overlay_not_granted">未授权 — 部分机型暂停页可能不显示</string>
-    <string name="overlay_required_title">需要「显示悬浮窗」权限</string>
-    <string name="overlay_required_desc">未开启此权限时，暂停页在小米等手机上可能无法显示。点此前往开启。</string>
     <string name="onboarding_overlay_title">显示悬浮窗（可选）</string>
     <string name="onboarding_overlay_desc">这是可选权限。新版通常用无障碍覆盖层显示提醒页。若提醒页不显示或被盖住，可以回来开启此权限再试。</string>
     <string name="onboarding_overlay_open">前往系统设置开启</string>

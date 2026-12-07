@@ -51,7 +51,6 @@
     <string name="required_permissions_accessibility">Accessibility service — detect the foreground app</string>
     <string name="required_permissions_accessibility_disconnected">Accessibility is enabled, but the service is not connected</string>
     <string name="required_permissions_accessibility_unverified">Accessibility service — status not confirmed yet</string>
-    <string name="required_permissions_overlay">Display over other apps — show the pause screen</string>
     <string name="required_permissions_usage">Usage access — confirm which app is really on screen</string>
     <string name="required_permissions_action">Open settings</string>
     <string name="setup_checklist_title">Finish setup</string>
@@ -197,7 +196,7 @@
 
     <!-- Display over other apps (required on OEM ROMs like HyperOS) -->
     <string name="overlay_permission">Display over other apps</string>
-    <string name="overlay_permission_desc">Lets Appause show the pause screen above other apps. On Xiaomi/Huawei and other OEM ROMs, without this permission the pause screen can be covered by the target app (e.g. 小红书) and never seen.</string>
+    <string name="overlay_permission_desc">The pause screen is normally shown by the accessibility service and does not need this. Turn it on only if the pause screen does not appear or gets covered.</string>
     <string name="open_overlay_settings">Open display-over-other-apps settings</string>
 
     <!-- Settings: permission explanations and open-source statement -->
@@ -211,10 +210,6 @@
     <string name="open_source_footer_body">Appause is released under the MIT license and its source code is available on GitHub. No personal data is uploaded, no account is required, and there is no malicious code or ad tracking.</string>
     <string name="github_repo_button">View GitHub repo</string>
     <string name="github_repo_url">https://github.com/Shmily0826/Appause</string>
-    <string name="overlay_granted">Granted — the pause screen can overlay on top</string>
-    <string name="overlay_not_granted">Not granted — pause screen may not show on some devices</string>
-    <string name="overlay_required_title">"Display over other apps" permission required</string>
-    <string name="overlay_required_desc">Without this permission the pause screen may not appear on phones like Xiaomi. Tap to open settings.</string>
     <string name="onboarding_overlay_title">Display over other apps (optional)</string>
     <string name="onboarding_overlay_desc">Optional permission. The new version draws the pause screen with an accessibility overlay, so this is usually not needed. If the pause screen does not appear, or interception is not working, come back here and enable it, then try again.</string>
     <string name="onboarding_overlay_open">Open system settings</string>
