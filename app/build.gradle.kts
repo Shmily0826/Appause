@@ -4,8 +4,10 @@ import java.util.Properties
 fun String.asBuildConfigString(): String =
     "\"${replace("\\", "\\\\").replace("\"", "\\\"").replace("\r", "").replace("\n", "\\n")}\""
 
+// Empty means "no override": debug builds then use the same production
+// addresses (and fallback order) as release. See ProConfig.WORKER_BASE_URLS.
 val debugWorkerBaseUrl = providers.gradleProperty("appauseDebugWorkerUrl").orNull
-    ?: "https://appause-pro-worker.rng2018520.workers.dev"
+    ?: ""
 val debugWorkerPublicKey = providers.gradleProperty("appauseDebugWorkerPublicKeyFile").orNull
     ?.let { file(it).readText() }
     ?: ""

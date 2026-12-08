@@ -89,8 +89,16 @@ internal fun classifyLicenseClaims(claims: LicenseClaims?, nowSeconds: Long): Pr
     }
 }
 
-internal fun canRedeemLifetimeCode(status: ProAccessStatus): Boolean =
-    status == ProAccessStatus.TRIAL_EXPIRED
+/**
+ * Lifetime codes are normally redeemed only after the 7-day trial, so that trial
+ * retention can be measured. One exception: a device with no trial on record
+ * whose trial start just FAILED (for example the server was unreachable, or the
+ * app was reinstalled and lost its expired trial) may redeem directly. Without
+ * it, a user who already holds a code has no way to enter it.
+ */
+internal fun canRedeemLifetimeCode(status: ProAccessStatus, trialStartFailed: Boolean = false): Boolean =
+    status == ProAccessStatus.TRIAL_EXPIRED ||
+        (trialStartFailed && status == ProAccessStatus.FREE)
 
 internal fun canStartProTrial(status: ProAccessStatus): Boolean =
     status == ProAccessStatus.FREE
@@ -181,6 +189,46 @@ class HttpUrlConnectionTransport(private val baseUrl: String) : RedeemTransport,
             conn.disconnect()
         }
     }
+}
+
+/**
+ * Sends [request] to each candidate in order and returns the first HTTP response.
+ *
+ * Only network-level failures (IOException: timeout, DNS, TLS, connection reset)
+ * move on to the next candidate. Any HTTP response — even an error status — means
+ * the server was reached, so it is returned as-is and never retried elsewhere.
+ *
+ * Retrying on another address is safe because every address reaches the same
+ * Worker, which binds by device: a repeated request from this device is treated
+ * as the same device again, never as a new one.
+ *
+ * If every candidate fails, the FIRST failure is rethrown: the primary address is
+ * the one users are expected to reach, so its error is the most useful to show.
+ */
+internal fun <T> firstReachableResponse(
+    candidates: List<T>,
+    request: (T) -> RedeemHttpResponse
+): RedeemHttpResponse {
+    var firstFailure: IOException? = null
+    for (candidate in candidates) {
+        try {
+            return request(candidate)
+        } catch (e: IOException) {
+            if (firstFailure == null) firstFailure = e
+        }
+    }
+    throw firstFailure ?: IOException("No activation server address configured")
+}
+
+/** Production transport: tries each activation server address in order. */
+class FallbackHttpTransport(baseUrls: List<String>) : RedeemTransport, TrialTransport {
+    private val transports = baseUrls.map { HttpUrlConnectionTransport(it) }
+
+    override fun postRedeem(requestBody: String): RedeemHttpResponse =
+        firstReachableResponse(transports) { it.postRedeem(requestBody) }
+
+    override fun postTrialStart(requestBody: String): RedeemHttpResponse =
+        firstReachableResponse(transports) { it.postTrialStart(requestBody) }
 }
 
 /**
@@ -393,28 +441,32 @@ class ProState(
      *
      * Flow:
      *  1. Compute this device's fingerprint (Android Keystore public key).
-     *  2. POST { code, device } to {WORKER_BASE_URL}/api/redeem.
+     *  2. POST { code, device } to /api/redeem, trying each address in
+     *     [ProConfig.WORKER_BASE_URLS] until one is reachable.
      *  3. On success the server returns a signed, device-bound JWT which we
      *     verify locally ([processRedemptionResponse]) before storing — so a
      *     tampered or forged response never flips Pro on.
      *
      * This is the only network call in the app, and it is one-time (activation).
      * Returns [RedeemResult.Success] only when the returned token verifies.
+     *
+     * @param trialStartFailed true when this device tried to start its trial on
+     *   this screen and that failed. See [canRedeemLifetimeCode].
      */
-    suspend fun redeemCode(code: String): RedeemResult {
+    suspend fun redeemCode(code: String, trialStartFailed: Boolean = false): RedeemResult {
         val current = currentEntitlement?.invoke() ?: this.entitlement.first()
         if (current.status == ProAccessStatus.TRIAL_ACTIVE) {
             return RedeemResult.Error("trial_not_expired")
         }
         if (current.isPro) return RedeemResult.Error("already_active")
-        if (!canRedeemLifetimeCode(current.status)) {
+        if (!canRedeemLifetimeCode(current.status, trialStartFailed)) {
             return RedeemResult.Error("trial_not_expired")
         }
 
         val effectiveTransport = transport ?: run {
-            val base = ProConfig.WORKER_BASE_URL
-            if (base.isBlank()) return RedeemResult.Error("worker_not_configured")
-            HttpUrlConnectionTransport(base)
+            val bases = ProConfig.WORKER_BASE_URLS.filter { it.isNotBlank() }
+            if (bases.isEmpty()) return RedeemResult.Error("worker_not_configured")
+            FallbackHttpTransport(bases)
         }
 
         return withContext(dispatcher) {
@@ -459,9 +511,9 @@ class ProState(
         }
 
         val effectiveTransport = trialTransport ?: (transport as? TrialTransport) ?: run {
-            val base = ProConfig.WORKER_BASE_URL
-            if (base.isBlank()) return RedeemResult.Error("worker_not_configured")
-            HttpUrlConnectionTransport(base)
+            val bases = ProConfig.WORKER_BASE_URLS.filter { it.isNotBlank() }
+            if (bases.isEmpty()) return RedeemResult.Error("worker_not_configured")
+            FallbackHttpTransport(bases)
         }
 
         return withContext(dispatcher) {

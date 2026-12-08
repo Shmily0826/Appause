@@ -192,8 +192,17 @@ fun ProScreen(
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(stringResource(R.string.pro_trial_start_desc), style = MaterialTheme.typography.bodySmall)
                         Spacer(modifier = Modifier.height(8.dp))
-                        Button(onClick = viewModel::startTrial, modifier = Modifier.fillMaxWidth()) {
-                            Text(stringResource(R.string.pro_trial_start))
+                        Button(
+                            onClick = viewModel::startTrial,
+                            enabled = !activation.isStartingTrial,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            val label = if (activation.isStartingTrial) {
+                                R.string.pro_trial_starting
+                            } else {
+                                R.string.pro_trial_start
+                            }
+                            Text(stringResource(label))
                         }
                     }
                 }
@@ -319,7 +328,9 @@ fun ProScreen(
             }
 
             // ── Activate (only when not Pro yet) ──
-            if (actions.showLifetimeCode && canRedeemLifetimeCode(entitlement.status)) {
+            // Normally shown after the trial ends; also shown when a trial start just
+            // failed, so a user who already has a code is not left with no way in.
+            if (canRedeemLifetimeCode(entitlement.status, activation.trialStartFailed)) {
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Text(stringResource(R.string.pro_activate_title), style = MaterialTheme.typography.titleMedium)
@@ -463,6 +474,16 @@ fun ProScreen(
                                 Spacer(Modifier.height(8.dp))
                                 Text(
                                     stringResource(hintRes),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            // A failed trial start (diagnostics are only for code redemption)
+                            // has just revealed the code box below; point the user to it.
+                            if (activation.trialStartFailed && !activation.showRedemptionDiagnostics) {
+                                Spacer(Modifier.height(8.dp))
+                                Text(
+                                    stringResource(R.string.pro_trial_failed_code_hint),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )

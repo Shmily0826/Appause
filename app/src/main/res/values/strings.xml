@@ -345,6 +345,8 @@
     <string name="pro_request_code_no_email_app">No email app found. Set up an email app to send your request.</string>
     <string name="pro_trial_start_desc">Start a one-time, opt-in 7-day Pro trial for this device. It begins only after you tap the button.</string>
     <string name="pro_trial_start">Start 7-day trial</string>
+    <string name="pro_trial_starting">Starting trial…</string>
+    <string name="pro_trial_failed_code_hint">Already have a lifetime code? You can redeem it below.</string>
     <string name="pro_trial_started_title">7-day trial started</string>
     <string name="pro_trial_started_desc">Your one-time Pro trial is active. Once it ends, you can request a free lifetime code from this page. It will not convert automatically.</string>
     <string name="pro_trial_already_used">Your one-time 7-day trial has ended. Open Appause Pro to request or redeem a free lifetime code.</string>
@@ -443,7 +445,7 @@
     <string name="pro_redeem_unexpected_error">Appause encountered an error while processing redemption. Copy the diagnostic info when contacting support.</string>
     <string name="pro_redeem_http_error">The activation server returned an error (HTTP %1$s). Try again later.</string>
     <string name="pro_redeem_network">Network error. Check your connection and try again.</string>
-    <string name="pro_redeem_network_hint">If it keeps failing, your network may be unable to reach the activation server domain (*.workers.dev can be blocked on some networks). Switch networks or try later.</string>
+    <string name="pro_redeem_network_hint">If it keeps failing, your network may be unable to reach the activation server. Switch networks or try later.</string>
     <string name="pro_dialog_ok">OK</string>
     <string name="pro_debug_title">Debug tools</string>
     <string name="pro_debug_unlock">Unlock Pro</string>

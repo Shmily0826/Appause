@@ -192,6 +192,33 @@ class ProStateRedeemTest {
     }
 
     @Test
+    fun `free device can redeem after its trial start failed`() = runTest {
+        val transport = FakeTransport(RedeemHttpResponse(200, """{"token":"NEW-TOKEN"}"""))
+        var stored: String? = null
+        val result = proState(
+            transport,
+            verifier = acceptingVerifier(),
+            persister = { stored = it },
+            entitlement = { ProEntitlement(ProAccessStatus.FREE) }
+        ).redeemCode("LIFETIME-CODE", trialStartFailed = true)
+
+        assertEquals(RedeemResult.Success, result)
+        assertEquals("NEW-TOKEN", stored)
+    }
+
+    @Test
+    fun `failed trial start does not let an active trial redeem`() = runTest {
+        val transport = FakeTransport(RedeemHttpResponse(200, ""))
+        val result = proState(
+            transport,
+            entitlement = { ProEntitlement(ProAccessStatus.TRIAL_ACTIVE, 1_000_000L) }
+        ).redeemCode("ADMIN-CODE", trialStartFailed = true)
+
+        assertEquals(RedeemResult.Error("trial_not_expired"), result)
+        assertTrue(transport.capturedBodies.isEmpty())
+    }
+
+    @Test
     fun `active trial cannot redeem a lifetime code before expiry`() = runTest {
         val transport = FakeTransport(RedeemHttpResponse(200, ""))
         val result = proState(

@@ -22,7 +22,15 @@ internal data class ProActivationUiState(
     val code: String = "",
     val isRedeeming: Boolean = false,
     val result: RedeemResult? = null,
-    val showRedemptionDiagnostics: Boolean = false
+    val showRedemptionDiagnostics: Boolean = false,
+    /** True while the one-tap trial request is in flight, so the button can say so. */
+    val isStartingTrial: Boolean = false,
+    /**
+     * True once a trial start on this screen has failed. It unlocks the code box
+     * for a device with no trial on record (see canRedeemLifetimeCode). Kept in
+     * memory only: after the app restarts, a new failed attempt shows it again.
+     */
+    val trialStartFailed: Boolean = false
 )
 
 /**
@@ -103,7 +111,7 @@ class ProViewModel(application: Application) : AndroidViewModel(application) {
         _activation.value = current.copy(isRedeeming = true)
         viewModelScope.launch {
             val result = try {
-                proState.redeemCode(current.code)
+                proState.redeemCode(current.code, trialStartFailed = current.trialStartFailed)
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -122,9 +130,25 @@ class ProViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Start the one-time seven-day trial from the Pro screen. */
     fun startTrial() {
+        // Ignore repeated taps while the first request is still waiting for the server.
+        if (_activation.value.isStartingTrial) return
+        _activation.update { it.copy(isStartingTrial = true) }
         viewModelScope.launch {
-            val result = proState.startTrial()
-            _activation.update { it.copy(result = result, showRedemptionDiagnostics = false) }
+            val result = try {
+                proState.startTrial()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                RedeemResult.Error("unexpected_error")
+            }
+            _activation.update {
+                it.copy(
+                    isStartingTrial = false,
+                    result = result,
+                    showRedemptionDiagnostics = false,
+                    trialStartFailed = it.trialStartFailed || result is RedeemResult.Error
+                )
+            }
         }
     }
 
