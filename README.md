@@ -11,17 +11,17 @@ continue.
 
 **Website:** [shmily0826.github.io/Appause](https://shmily0826.github.io/Appause/) · [中文](https://shmily0826.github.io/Appause/zh.html)
 
-## Latest download: v0.5.52 Public Beta
+## Latest download: v0.5.53 Public Beta
 
 Download the signed APK from the [latest GitHub release](https://github.com/Shmily0826/Appause/releases/latest). Expand **Assets** and choose the `.apk` file.
-For downloads from China, select **Appause-v0.5.52.apk** on the [Lanzou mirror](https://shmily0826.lanzoup.com/b01eunt29a) and use password **1234**.
+For downloads from China, select **Appause-v0.5.53.apk** on the [Lanzou mirror](https://shmily0826.lanzoup.com/b01eunt29a) and use password **1234**.
 
 - Package: `com.appause.android`
-- versionCode: `104`
-- SHA-256: `57a9bf1cea6147bd153c518395de86ef5110e6b3ba294e6aea0ef47fecaef370`
+- versionCode: `105`
+- SHA-256: `17ded822f78f4b6e5bde3b9e7ea5ee0e89863e7b8a252fa1ba189363333301af`
 
 This release improves lifetime Pro redemption with progress feedback, clearer errors, and optional copyable diagnostics.
-See the [v0.5.52 public beta release](https://github.com/Shmily0826/Appause/releases/tag/v0.5.52) for release notes.
+See the [v0.5.53 public beta release](https://github.com/Shmily0826/Appause/releases/tag/v0.5.53) for release notes.
 
 Future public release APKs use `Appause-v<version>.apk`. The Android
 `versionCode` is internal metadata and is not part of the public filename.
@@ -131,7 +131,7 @@ If Appause misbehaves on your phone, please
 - [Install guide](docs/INSTALL.md)
 - [Privacy policy](PRIVACY.md)
 - [GitHub Issues](https://github.com/Shmily0826/Appause/issues)
-- [v0.5.52 Public Beta Release](https://github.com/Shmily0826/Appause/releases/tag/v0.5.52)
+- [v0.5.53 Public Beta Release](https://github.com/Shmily0826/Appause/releases/tag/v0.5.53)
 - [v0.5.51 Public Beta Release](https://github.com/Shmily0826/Appause/releases/tag/v0.5.51)
 - [v0.5.50 Public Beta Release](https://github.com/Shmily0826/Appause/releases/tag/v0.5.50)
 - [v0.5.49 Public Beta Release](https://github.com/Shmily0826/Appause/releases/tag/v0.5.49)

@@ -8,10 +8,10 @@
    The HTML keeps /releases/latest as the no-JS fallback; with JS, [data-apk] points straight at
    this version's APK so a tap downloads the file instead of opening the release page. */
 var RELEASE = {
-  version: '0.5.52',
-  versionCode: '104',
+  version: '0.5.53',
+  versionCode: '105',
   size: '12 MB',
-  sha256: '57a9bf1cea6147bd153c518395de86ef5110e6b3ba294e6aea0ef47fecaef370',
+  sha256: '17ded822f78f4b6e5bde3b9e7ea5ee0e89863e7b8a252fa1ba189363333301af',
   githubReleaseUrl: 'https://github.com/Shmily0826/Appause/releases/latest'
 };
 

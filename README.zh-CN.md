@@ -9,17 +9,17 @@ Appause 是一款以本地存储为主的安卓专注工具。你可以选择目
 
 **官网：** [中文](https://shmily0826.github.io/Appause/zh.html) · [English](https://shmily0826.github.io/Appause/)
 
-## 最新下载：v0.5.52 公开测试版
+## 最新下载：v0.5.53 公开测试版
 
 从 [GitHub 最新发布页](https://github.com/Shmily0826/Appause/releases/latest) 下载签名安装包：展开 **Assets**，选择 `.apk` 文件。
-国内可使用[蓝奏云镜像](https://shmily0826.lanzoup.com/b01eunt29a)，请选择 **Appause-v0.5.52.apk**，提取密码 **1234**。
+国内可使用[蓝奏云镜像](https://shmily0826.lanzoup.com/b01eunt29a)，请选择 **Appause-v0.5.53.apk**，提取密码 **1234**。
 
 - 包名：`com.appause.android`
-- versionCode：`104`
-- SHA-256：`57a9bf1cea6147bd153c518395de86ef5110e6b3ba294e6aea0ef47fecaef370`
+- versionCode：`105`
+- SHA-256：`17ded822f78f4b6e5bde3b9e7ea5ee0e89863e7b8a252fa1ba189363333301af`
 
 本版改进永久 Pro 码兑换，新增进度提示、更具体的错误说明，以及可手动复制的诊断信息。
-本版变更见 [v0.5.52 发布说明](https://github.com/Shmily0826/Appause/releases/tag/v0.5.52)。
+本版变更见 [v0.5.53 发布说明](https://github.com/Shmily0826/Appause/releases/tag/v0.5.53)。
 
 后续公开发布的 APK 使用 `Appause-v<版本号>.apk` 命名。
 `versionCode` 是内部版本编号，不属于公开文件名。
@@ -109,7 +109,7 @@ CI 会在每次推送时运行单元测试。
 - [安装指南](docs/INSTALL.md)
 - [隐私政策](PRIVACY.md#中文简体)
 - [GitHub Issues](https://github.com/Shmily0826/Appause/issues)
-- [v0.5.52 发布说明](https://github.com/Shmily0826/Appause/releases/tag/v0.5.52)
+- [v0.5.53 发布说明](https://github.com/Shmily0826/Appause/releases/tag/v0.5.53)
 - [v0.5.51 发布说明](https://github.com/Shmily0826/Appause/releases/tag/v0.5.51)
 - [v0.5.50 发布说明](https://github.com/Shmily0826/Appause/releases/tag/v0.5.50)
 - [v0.5.49 发布说明](https://github.com/Shmily0826/Appause/releases/tag/v0.5.49)
