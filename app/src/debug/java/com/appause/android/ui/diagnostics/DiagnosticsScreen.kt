@@ -64,6 +64,7 @@ import com.appause.android.data.local.AppGroup
 import com.appause.android.util.CrashLog
 import com.appause.android.util.LogBuffer
 import com.appause.android.ui.feedback.DiagnosticsState
+import com.appause.android.ui.settings.BiliStoryExperimentCard
 import kotlinx.coroutines.delay
 import java.io.File
 import java.text.SimpleDateFormat
@@ -133,6 +134,13 @@ fun DiagnosticsScreen(
             item { Spacer(Modifier.height(4.dp)) }
 
             item { VerdictCard(state = state, context = context, viewModel = viewModel) }
+
+            if (BuildConfig.BILI_STORY_ACTIVITIES.isNotBlank()) {
+                item {
+                    val enabled by viewModel.biliStoryBlock.collectAsStateWithLifecycle(initialValue = false)
+                    BiliStoryExperimentCard(enabled, viewModel::setBiliStoryBlock)
+                }
+            }
 
             item {
                 DebugToolsCard(

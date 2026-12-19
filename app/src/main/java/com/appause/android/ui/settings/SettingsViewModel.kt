@@ -21,6 +21,12 @@ import kotlinx.coroutines.launch
 class SettingsViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository = (application as AppauseApp).repository
+    private val settings = (application as AppauseApp).settingsDataStore
+    val biliStoryBlock = settings.biliStoryBlock
+
+    fun setBiliStoryBlock(enabled: Boolean) {
+        viewModelScope.launch { settings.setBiliStoryBlock(enabled) }
+    }
 
     val isEnabled: StateFlow<Boolean> = repository.isEnabled
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)

@@ -66,6 +66,7 @@ open class SettingsDataStore(private val context: Context) {
 
     companion object {
         val IS_ENABLED_KEY = booleanPreferencesKey("is_enabled")
+        private val BILI_STORY_BLOCK_KEY = booleanPreferencesKey("debug_bili_story_block")
         val DEFAULT_PROMPT_KEY = stringPreferencesKey("default_prompt")
         val LANGUAGE_KEY = stringPreferencesKey("language")
         val THEME_MODE_KEY = stringPreferencesKey("theme_mode")
@@ -126,6 +127,14 @@ open class SettingsDataStore(private val context: Context) {
      */
     val isEnabled: Flow<Boolean> = context.dataStore.data.map { preferences ->
         preferences[IS_ENABLED_KEY] ?: true
+    }
+
+    val biliStoryBlock: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[BILI_STORY_BLOCK_KEY] ?: false
+    }
+
+    suspend fun setBiliStoryBlock(enabled: Boolean) {
+        context.dataStore.edit { preferences -> preferences[BILI_STORY_BLOCK_KEY] = enabled }
     }
 
     /**

@@ -89,6 +89,8 @@ android {
             // any stale old APK be rejected as a downgrade.
             versionNameSuffix = "-debug"
             isDebuggable = true
+            val blockedActivities = providers.gradleProperty("appauseDebugBlockedActivities").orElse("").get()
+            buildConfigField("String", "BILI_STORY_ACTIVITIES", blockedActivities.asBuildConfigString())
             buildConfigField("String", "DEBUG_WORKER_BASE_URL", debugWorkerBaseUrl.asBuildConfigString())
             buildConfigField("String", "DEBUG_SERVER_PUBLIC_KEY_PEM", debugWorkerPublicKey.asBuildConfigString())
             buildConfigField("Long", "DEBUG_TIME_OFFSET_MILLIS", "${debugClockOffsetSeconds * 1000L}L")
@@ -98,6 +100,8 @@ android {
             //  release diagnostics reports can prove which APK is installed.)
         }
         release {
+            val blockedActivities = providers.gradleProperty("appauseLocalReleaseBlockedActivities").orElse("").get()
+            buildConfigField("String", "BILI_STORY_ACTIVITIES", blockedActivities.asBuildConfigString())
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

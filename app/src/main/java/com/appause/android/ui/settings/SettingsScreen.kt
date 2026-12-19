@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ChevronRight
@@ -29,6 +30,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -38,9 +40,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.appause.android.BuildConfig
 import com.appause.android.R
 import com.appause.android.data.pro.ProAccessStatus
 import com.appause.android.data.pro.ProEntitlement
@@ -127,6 +131,12 @@ fun SettingsScreen(
         ) {
             item { Spacer(modifier = Modifier.height(8.dp)) }
             item { ProBanner(entitlement = entitlement, onNavigateToPro = onNavigateToPro) }
+            if (!BuildConfig.DEBUG && BuildConfig.BILI_STORY_ACTIVITIES.isNotBlank()) {
+                item {
+                    val enabled by viewModel.biliStoryBlock.collectAsStateWithLifecycle(initialValue = false)
+                    BiliStoryExperimentCard(enabled, viewModel::setBiliStoryBlock)
+                }
+            }
             items(categories, key = { it.title }) { category ->
                 CategoryItem(category = category)
             }
@@ -136,6 +146,37 @@ fun SettingsScreen(
     }
 }
 
+
+@Composable
+internal fun BiliStoryExperimentCard(enabled: Boolean, onEnabledChange: (Boolean) -> Unit) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = stringResource(R.string.experiments_title),
+                style = MaterialTheme.typography.titleMedium
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth().toggleable(
+                    value = enabled,
+                    role = Role.Switch,
+                    onValueChange = onEnabledChange
+                ),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f).padding(vertical = 8.dp)) {
+                    Text(stringResource(R.string.bili_story_block_title))
+                    Text(
+                        text = stringResource(R.string.bili_story_block_description),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Switch(checked = enabled, onCheckedChange = null)
+            }
+        }
+    }
+}
 
 private data class SettingsCategory(
     val icon: ImageVector,

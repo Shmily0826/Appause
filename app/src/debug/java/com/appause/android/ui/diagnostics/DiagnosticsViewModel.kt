@@ -35,6 +35,11 @@ class DiagnosticsViewModel(application: Application) : AndroidViewModel(applicat
 
     private val _state = MutableStateFlow(DiagnosticsState())
     val state: StateFlow<DiagnosticsState> = _state.asStateFlow()
+    val biliStoryBlock = app.settingsDataStore.biliStoryBlock
+
+    fun setBiliStoryBlock(enabled: Boolean) {
+        viewModelScope.launch { app.settingsDataStore.setBiliStoryBlock(enabled) }
+    }
 
     init {
         refresh()

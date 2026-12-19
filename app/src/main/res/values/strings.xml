@@ -507,4 +507,7 @@
 
     <string name="leave_cooldown_title">Grace period active</string>
     <string name="leave_cooldown_desc">Returning within %1$d:%2$02d keeps this session active. After that, Appause will show the cooldown again.</string>
+    <string name="experiments_title">Experiments</string>
+    <string name="bili_story_block_title">Block Bilibili swipe feed</string>
+    <string name="bili_story_block_description">Automatically go back when the swipe-to-next video player opens.</string>
 </resources>

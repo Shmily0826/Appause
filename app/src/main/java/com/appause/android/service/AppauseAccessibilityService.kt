@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -38,6 +39,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
@@ -727,6 +729,15 @@ open class AppauseAccessibilityService : AccessibilityService() {
             // AccessibilityService binding is managed by the system. This optional
             // notification is informational and does not control service lifetime.
             createNotificationChannel()
+            if (biliStoryActivities.isNotEmpty()) {
+                storyBlockJob?.cancel()
+                val settings = (applicationContext as AppauseApp).settingsDataStore
+                storyBlockJob = serviceScope.launch {
+                    combine(settings.isEnabled, settings.biliStoryBlock) { enabled, blockStory ->
+                        enabled && blockStory
+                    }.collect { storyBlockEnabled = it }
+                }
+            }
             serviceScope.launch {
                 try {
                     val show = (applicationContext as AppauseApp).settingsDataStore.showNotification.first()
@@ -975,6 +986,13 @@ open class AppauseAccessibilityService : AccessibilityService() {
         _processState.value = AccessibilityProcessState.CONNECTED
     }
 
+    private val biliStoryActivities = BuildConfig.BILI_STORY_ACTIVITIES
+        .split(',')
+        .mapNotNull { ComponentName.unflattenFromString(it.trim()) }
+    private var storyBlockJob: Job? = null
+    private var storyBlockEnabled = false
+    private var lastStoryBackAt: Long? = null
+
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event == null) return
         markFrameworkConnectionObserved()
@@ -982,6 +1000,24 @@ open class AppauseAccessibilityService : AccessibilityService() {
 
         val packageName = event.packageName?.toString() ?: return
         val eventUptime = event.eventTime
+
+        // The regular package-level logic skips navigation within the same app.
+        val eventClassName = event.className?.toString()
+        val blockedActivity = if (storyBlockEnabled) {
+            biliStoryActivities.firstOrNull {
+                it.packageName == packageName && it.className == eventClassName
+            }
+        } else null
+        if (blockedActivity != null) {
+            val now = SystemClock.uptimeMillis()
+            val lastBackAt = lastStoryBackAt
+            if (lastBackAt != null && now - lastBackAt < 500L) return
+            if (performGlobalAction(GLOBAL_ACTION_BACK)) {
+                lastStoryBackAt = now
+                AppLogger.d(TAG, "Bilibili story blocked: ${blockedActivity.flattenToShortString()}")
+                return
+            }
+        }
 
 
         // Diagnostics: proves the service is genuinely receiving events.
